@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6d3fc0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JP×KR 2027">
+<title>แผนเรียน ญี่ปุ่น × เกาหลี 2027</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5fc;--card:#fff;--soft:#f3f0fa;--soft2:#fafafa;--ink:#27243a;--muted:#78738f;--line:#e7e3f1;--jp:#e5484d;--jpbg:#fdecec;--kr:#3e63dd;--krbg:#eaf0ff;--mix:#8e4ec6;--mixbg:#f4ecfb;--ok:#2f9e66;--okbg:#e9f7ef;--evbg:#fff4e0;--evink:#8a5200;--sh:0 2px 10px rgba(40,20,80,.07);color-scheme:light}
+[data-theme=dark]{--bg:#14121b;--card:#1e1b28;--soft:#2a2637;--soft2:#23202e;--ink:#ecebf3;--muted:#9f9ab5;--line:#353046;--jp:#ff7377;--jpbg:#3b2026;--kr:#82a0ff;--krbg:#1f2946;--mix:#bb8ff2;--mixbg:#2f2542;--ok:#4cc38a;--okbg:#1a3328;--evbg:#3a2d15;--evink:#f3c56e;--sh:0 2px 12px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans Thai','Noto Sans JP','Noto Sans KR',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;transition:background .2s,color .2s}
+a{color:var(--mix)}
+header{background:linear-gradient(135deg,#6d3fc0,#e5484d);color:#fff;padding:18px 0 16px}
+[data-theme=dark] header{background:linear-gradient(135deg,#3b2470,#8a2a35)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 14px}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+h1{margin:0;font-size:1.35rem}.sub{opacity:.9;font-size:.88rem}
+button{font-family:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:.88rem}
+button:hover{background:var(--soft)}button:disabled{opacity:.35;cursor:default}
+.hbtn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.3)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.tabs button{white-space:nowrap}
+.tabs button.on{background:var(--mix);color:#fff;border-color:var(--mix)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:var(--sh)}
+.kpi .l{font-size:.75rem;color:var(--muted)}.kpi .v{font-size:1.25rem;font-weight:700}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin:16px 0;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--sh);margin-bottom:16px}
+.card h3{margin-top:0}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.calhead h2{margin:0;font-size:1.15rem}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{margin:8px 0 4px}.dow div{text-align:center;font-size:.78rem;color:var(--muted);font-weight:600}
+.day{min-height:86px;border:1px solid var(--line);border-radius:10px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;position:relative;background:var(--card);overflow:hidden}
+.day:hover{border-color:var(--mix)}
+.day.empty{visibility:hidden}
+.day.today{outline:2px solid var(--mix);outline-offset:1px}
+.day.sel{background:var(--mixbg);border-color:var(--mix)}
+.day.weekend .n{color:var(--jp)}
+.day .n{font-weight:700;font-size:.85rem}
+.day.done::after{content:'✓';position:absolute;top:3px;right:6px;color:var(--ok);font-weight:700}
+.tag{font-size:.64rem;border-radius:6px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.jp{background:var(--jpbg);color:var(--jp)}.tag.kr{background:var(--krbg);color:var(--kr)}
+.tag.ev,.tag.mix{background:var(--evbg);color:var(--evink)}.tag.ex{background:var(--ink);color:var(--bg)}
+.bar{margin-top:auto;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+@media(max-width:600px){.day{min-height:62px;padding:3px}.tag{font-size:.55rem;padding:0 3px}.dow,.days{gap:3px}h1{font-size:1.1rem}}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}
+.dt{font-size:1.1rem;font-weight:700}
+.muted{color:var(--muted)}.small{font-size:.8rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{font-size:.75rem;background:var(--soft);border-radius:20px;padding:3px 10px}
+.chip.jp{background:var(--jpbg);color:var(--jp)}.chip.kr{background:var(--krbg);color:var(--kr)}
+.event{background:var(--evbg);color:var(--evink);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:.88rem}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.modes button.on{background:var(--mix);color:#fff;border-color:var(--mix)}
+.task{display:flex;gap:10px;padding:9px 10px;border:1px solid var(--line);border-left:4px solid var(--mix);border-radius:10px;margin-bottom:7px;align-items:flex-start;cursor:pointer}
+.task.jp{border-left-color:var(--jp)}.task.kr{border-left-color:var(--kr)}
+.task.free{border-left-color:var(--line);background:var(--soft2);cursor:default}
+.task input{width:20px;height:20px;margin-top:3px;accent-color:var(--ok);flex-shrink:0}
+.task .dot{width:20px;text-align:center;color:var(--muted);flex-shrink:0}
+.task.checked .txt{text-decoration:line-through;color:var(--muted)}
+.time{font-size:.74rem;color:var(--muted);font-weight:600}
+.lg{font-size:.66rem;border-radius:5px;padding:0 5px;margin-left:4px}
+.lg.jp{background:var(--jpbg);color:var(--jp)}.lg.kr{background:var(--krbg);color:var(--kr)}.lg.mix{background:var(--mixbg);color:var(--mix)}.lg.free{background:var(--soft);color:var(--muted)}
+.txt{font-size:.92rem}
+.wide{width:100%;margin:6px 0}.wide.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+textarea,input,select{font-family:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.88rem}
+textarea{width:100%;min-height:70px;border-radius:10px}
+.imm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.imm input{width:76px}
+.note{background:var(--soft2);border-radius:10px;padding:8px 10px;margin:6px 0}
+.srow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.srow>label:first-child{min-width:170px;font-weight:600}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+.rbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.rbar input{flex:1;min-width:180px;padding:8px 10px;border-radius:10px}
+.rbar button.on{background:var(--mix);color:#fff;border-color:var(--mix)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rcard a,.rcard b{font-weight:700;text-decoration:none}
+.rcard .d{font-size:.83rem;color:var(--muted);margin-top:3px}
+.badge{font-size:.66rem;border-radius:5px;padding:1px 6px;margin-left:5px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.badge.jp{background:var(--jpbg);color:var(--jp)}.badge.kr{background:var(--krbg);color:var(--kr)}.badge.both{background:var(--mixbg);color:var(--mix)}
+h3.cat{margin:18px 0 8px;font-size:1rem}
+.book{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.book .st{min-width:112px;flex-shrink:0}
+.book.s-done .bt b{text-decoration:line-through;color:var(--muted)}
+.book.s-reading{border-color:var(--mix);background:var(--mixbg)}
+table.path{width:100%;border-collapse:collapse;font-size:.88rem}
+table.path td,table.path th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.heat{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:13px;gap:3px;overflow-x:auto;padding:4px 2px 8px}
+.hc{border-radius:3px;background:var(--line);cursor:pointer}
+.hc.e{visibility:hidden}
+.hc.l1{background:var(--ok);opacity:.3}.hc.l2{background:var(--ok);opacity:.55}.hc.l3{background:var(--ok);opacity:.8}.hc.l4{background:var(--ok)}
+.hc.fut{background:transparent;border:1px solid var(--line)}
+.hc.today{outline:2px solid var(--mix)}
+.mrow{display:grid;grid-template-columns:54px 1fr 44px;gap:8px;align-items:center;font-size:.82rem;margin:5px 0}
+.mbar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--ok)}
+.ms{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.88rem}
+.ms .md{min-width:72px;color:var(--muted)}.ms.past{opacity:.55}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+ol.steps{padding-left:20px;font-size:.85rem;margin:6px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap htop">
+  <div><h1>📚 แผนเรียนญี่ปุ่น × เกาหลี 2027</h1>
+  <div class="sub">Minna no Nihongo + Kaishi 1.5k · JLPT N3 (ก.ค.) → N2 (ธ.ค.) · TOPIK 6</div></div>
+  <div class="hbtns"><button class="hbtn" id="syncBtn">☁️ ตั้งค่าซิงก์</button><button class="hbtn" id="themeBtn"></button></div>
+</div></header>
+
+<nav class="tabs"><div class="wrap">
+  <button data-tab="plan">📅 แผนรายวัน</button>
+  <button data-tab="res">📚 แหล่งเรียน</button>
+  <button data-tab="stats">📈 ความคืบหน้า</button>
+  <button data-tab="set">⚙️ ตั้งค่า</button>
+</div></nav>
+
+<main class="wrap">
+<!-- ===== PLAN ===== -->
+<section class="tabpane" id="tab-plan">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <section class="card" style="margin:0">
+      <div class="calhead"><button id="prevM">‹</button><h2 id="mTitle"></h2><button id="nextM">›</button></div>
+      <div class="calhead">
+        <button id="todayBtn">📍 วันนี้</button>
+        <div class="legend"><span><i style="background:var(--jp)"></i>ญี่ปุ่น</span><span><i style="background:var(--kr)"></i>เกาหลี</span><span><i style="background:#f0b35a"></i>แจ้งเตือน</span><span><i style="background:var(--ink)"></i>วันสอบ</span></div>
+      </div>
+      <div class="dow"><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div><div>อา</div></div>
+      <div class="days" id="days"></div>
+      <div class="muted small" style="margin-top:8px">⌨️ คีย์ลัด: ← → เปลี่ยนวัน · T = วันนี้ · 📌 = มีแจ้งเตือน</div>
+    </section>
+    <section class="card" id="detail" style="margin:0"></section>
+  </div>
+</section>
+
+<!-- ===== RESOURCES ===== -->
+<section class="tabpane" id="tab-res" hidden>
+  <div class="two" style="margin-top:16px">
+    <div class="card">
+      <h3>🎯 หลักการอ่านเพิ่ม (ไม่บังคับ)</h3>
+      <ul class="small">
+        <li><b>เลือกเล่มที่รู้ศัพท์ประมาณ 90%:</b> ถ้าต้องเปิดดิกเกือบทุกบรรทัด ให้ลดระดับลง</li>
+        <li><b>อ่านแบบ Tadoku:</b> เดาจากบริบท ข้ามคำที่ไม่รู้ได้ ไม่สนุกก็เปลี่ยนเล่มได้เลย</li>
+        <li><b>อ่านคู่ขนาน:</b> อ่านฉบับไทยหรือเกาหลีก่อน แล้วค่อยอ่านฉบับญี่ปุ่น เช่น เจ้าชายน้อย หรือ ナミヤ雑貨店</li>
+        <li><b>เก็บเฉพาะคำที่เจอซ้ำ 3 ครั้งขึ้นไป:</b> ใส่ Anki หรือสมุดคัดคันจิ ไม่ต้องจดทุกคำ</li>
+        <li><b>บันทึกนาที immersion</b> ในหน้าแผนรายวัน แล้วดูยอดรวมในแท็บ 📈</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🗺️ ควรเริ่มอ่านอะไรเมื่อไหร่</h3>
+      <table class="path">
+        <tr><th>ช่วง</th><th>🇯🇵 ญี่ปุ่น</th></tr>
+        <tr><td>ม.ค.–ก.พ.</td><td>Tadoku Level 0–1, 福娘童話集, Nihongo con Teppei</td></tr>
+        <tr><td>มี.ค.–เม.ย.</td><td>Tadoku Level 2–3, Watanoc, NHK Easy</td></tr>
+        <tr><td>พ.ค.–มิ.ย.</td><td>よつばと!, あのときの王子くん (เจ้าชายน้อย)</td></tr>
+        <tr><td>ก.ค.–ธ.ค.</td><td>魔女の宅急便, トットちゃん → ナミヤ雑貨店 (N2)</td></tr>
+        <tr><td>🇰🇷 ตลอดปี</td><td>ก่อนสอบ: เล่มระดับ TOPIK 4–5 + Naver News · หลังสอบ: ระดับ 5–6</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="rbar">
+      <input id="rSearch" placeholder="🔍 ค้นหา เช่น dictionary, TOPIK, Anki, นิทาน...">
+      <button data-rl="all">ทั้งหมด</button><button data-rl="jp">🇯🇵 ญี่ปุ่น</button><button data-rl="kr">🇰🇷 เกาหลี</button>
+    </div>
+    <div class="muted small">⭐ = แนะนำเป็นพิเศษสำหรับคุณ (ใช้พื้นเกาหลีช่วยเรียนญี่ปุ่นได้)</div>
+    <div id="resList"></div>
+  </div>
+  <div class="card">
+    <h3>📖 ชั้นหนังสือ <span class="muted small" id="shelfCount"></span></h3>
+    <div class="muted small" style="margin-bottom:8px">กดปุ่มเพื่อเปลี่ยนสถานะ: อยากอ่าน → กำลังอ่าน → อ่านจบ</div>
+    <div id="shelf"></div>
+  </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section class="tabpane" id="tab-stats" hidden>
+  <div class="kpis" id="statKpis"></div>
+  <div class="card" style="margin-top:16px">
+    <h3>🟩 Heatmap ทั้งปี</h3>
+    <div class="heat" id="heat"></div>
+    <div class="muted small">น้อย ▢ → ทำครบ ■ · กดช่องเพื่อไปที่วันนั้น</div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>📊 ทำครบรายเดือน</h3><div id="months"></div></div>
+    <div class="card"><h3>🏁 Milestones</h3><div id="miles"></div></div>
+  </div>
+</section>
+
+<!-- ===== SETTINGS ===== -->
+<section class="tabpane" id="tab-set" hidden>
+  <div class="card" style="margin-top:16px">
+    <h3>⚙️ ตั้งค่า</h3>
+    <div class="srow"><label>ธีม</label><select id="themeSel"><option value="auto">🖥️ ตามระบบ</option><option value="light">☀️ สว่าง</option><option value="dark">🌙 มืด</option></select></div>
+    <div class="srow"><label>วันสอบ TOPIK</label><input type="date" id="topikDate" min="2027-01-01" max="2027-12-31"><span class="muted small">ค่าเริ่มต้น 9 พ.ค. เป็นวันสมมติ ให้แก้ตามประกาศจริง</span></div>
+    <div class="srow"><label>Kaishi คำใหม่/วัน</label><select id="kaishiSel"><option>15</option><option>20</option><option>25</option><option>30</option></select><span class="muted small" id="kaishiInfo"></span></div>
+    <div class="srow"><label>Anki เกาหลี คำใหม่/วัน</label><select id="krSel"><option value="0">0 (ทวนอย่างเดียว)</option><option>5</option><option>10</option><option>15</option></select><span class="muted small">ใช้ช่วงก่อนสอบ TOPIK</span></div>
+    <div class="muted small">วันสอบ JLPT ตั้งไว้ที่ 4 ก.ค. และ 5 ธ.ค. (อาทิตย์แรกของเดือน)</div>
+  </div>
+
+  <div class="card">
+    <h3>☁️ ซิงก์ข้ามเครื่อง (GitHub Gist)</h3>
+    <ol class="steps">
+      <li>สร้าง token ที่ <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a> แบบ classic และติ๊กสิทธิ์ <b>gist</b> อย่างเดียว</li>
+      <li><b>เครื่องแรก:</b> วาง token แล้วเว้น Gist ID ว่างไว้ จากนั้นกด 🔗 ระบบจะสร้าง Gist และกรอก ID ให้ คัดลอก ID นั้นเก็บไว้</li>
+      <li><b>เครื่องอื่น:</b> วาง token ตัวเดิมและ Gist ID แล้วกด 🔗</li>
+    </ol>
+    <div class="srow"><label>GitHub token</label><input type="password" id="gToken" placeholder="ghp_..." autocomplete="off" style="flex:1;min-width:200px"></div>
+    <div class="srow"><label>Gist ID</label><input id="gId" placeholder="เครื่องแรกเว้นว่างไว้" autocomplete="off" style="flex:1;min-width:200px"></div>
+    <div class="srow">
+      <button id="gSave">🔗 บันทึกและเชื่อมต่อ</button>
+      <button id="gPush">⬆️ อัปโหลดตอนนี้</button>
+      <button id="gPull">⬇️ ดึงจากคลาวด์มาทับ</button>
+      <button id="gOff">🔌 เลิกซิงก์เครื่องนี้</button>
+    </div>
+    <div class="small" id="gStatus"></div>
+    <div class="muted small" style="margin-top:6px">ซิงก์อัตโนมัติ 3 วินาทีหลังแก้ไข · ดึงข้อมูลเมื่อเปิดเว็บหรือกลับมาที่หน้านี้ · ใช้ข้อมูลที่ใหม่กว่าเสมอ · token เก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ห้ามใส่ไว้ในโค้ด</div>
+  </div>
+
+  <div class="card">
+    <h3>💾 สำรองข้อมูล</h3>
+    <div class="muted small">แนะนำให้ Export เก็บไว้เดือนละครั้ง แม้จะเปิดซิงก์อยู่แล้ว</div>
+    <div class="srow"><button id="exp">⬇️ Export</button><button id="imp">⬆️ Import</button><input type="file" id="impFile" accept=".json" hidden><button id="reset">🗑️ ล้างข้อมูลทั้งหมด</button></div>
+  </div>
+  <div class="card">
+    <details open><summary>🛟 กฎกันหมดไฟ</summary>
+      <ul class="small">
+        <li><b>วันแย่:</b> ทำแค่ Anki ก็ถือว่าผ่าน กดปุ่ม "วันแย่" ในหน้ารายวัน</li>
+        <li><b>Anki ค้างเกิน 200 ใบ:</b> หยุดเพิ่มคำใหม่ 2–3 วันจนเคลียร์ได้</li>
+        <li><b>ทุก 6–8 สัปดาห์:</b> เรียนเบาลง 1 สัปดาห์ ทำแค่ Anki กับคัดคันจิ</li>
+        <li><b>อยากตื่น 05:00 ได้</b> ต้องเข้านอน 22:00–22:30</li>
+        <li><b>คัดคันจิเป็นคำ:</b> เขียนเสียงฮันจาเกาหลีกำกับ เช่น 図書館 = 도서관 = としょかん</li>
+      </ul>
+    </details>
+  </div>
+</section>
+</main>
+
+<script>
+/* ---------- utils ---------- */
+const D=(y,m,d)=>new Date(y,m-1,d);
+const N=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const diff=(a,b)=>N(b)-N(a);
+const same=(a,b)=>N(a)===N(b);
+const lt=(a,b)=>N(a)<N(b);
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey=s=>{const[a,b,c]=s.split('-').map(Number);return D(a,b,c)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- state ---------- */
+const LS='jpkr-plan-2027';
+const DEF={done:{},mode:{},bad:{},note:{},imm:{},shelf:{},settings:{topik:'2027-05-09',theme:'auto',kaishi:20,krNew:10}};
+function load(raw){raw=raw||{};const s=Object.assign(JSON.parse(JSON.stringify(DEF)),raw);s.settings=Object.assign({},DEF.settings,raw.settings||{});return s;}
+let state=load(JSON.parse(localStorage.getItem(LS)||'{}'));
+const save=()=>{state._t=Date.now();localStorage.setItem(LS,JSON.stringify(state));schedulePush();};
+
+/* ---------- cloud sync (GitHub Gist) ---------- */
+const GK='jpkr-gist',GFILE='jpkr-progress.json';
+const gcfg=()=>JSON.parse(localStorage.getItem(GK)||'{}');
+let gTimer=null,gPending=false;
+const nowT=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+function syncUI(short,long){$('syncBtn').textContent=short;if(long!==undefined)$('gStatus').textContent=long;}
+async function gapi(path,opt={}){
+  const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+gcfg().token,Accept:'application/vnd.github+json','Content-Type':'application/json'}});
+  if(!r.ok)throw new Error(r.status===401?'token ไม่ถูกต้องหรือหมดอายุ':r.status===404?'ไม่พบ Gist (เช็ก Gist ID หรือสิทธิ์ gist ของ token)':'HTTP '+r.status);
+  return r.json();
+}
+async function gistPush(){
+  clearTimeout(gTimer);gPending=false;
+  const c=gcfg();if(!c.token)return;
+  if(!navigator.onLine){gPending=true;syncUI('📴 ออฟไลน์','📴 ออฟไลน์อยู่ จะอัปโหลดให้เมื่อกลับมาออนไลน์');return;}
+  syncUI('⏳ กำลังซิงก์');
+  const body={files:{[GFILE]:{content:JSON.stringify(state)}}};
+  try{
+    if(c.id)await gapi('/gists/'+c.id,{method:'PATCH',body:JSON.stringify(body)});
+    else{
+      const g=await gapi('/gists',{method:'POST',body:JSON.stringify({...body,description:'JP-KR plan 2027 progress',public:false})});
+      c.id=g.id;localStorage.setItem(GK,JSON.stringify(c));$('gId').value=g.id;
+    }
+    syncUI('☁️ ซิงก์แล้ว','☁️ อัปโหลดล่าสุด '+nowT()+(c.id?' · Gist ID: '+c.id:''));
+  }catch(e){gPending=true;syncUI('⚠️ ซิงก์ไม่สำเร็จ','⚠️ อัปโหลดไม่สำเร็จ: '+e.message);}
+}
+async function gistPull(force=false){
+  const c=gcfg();if(!c.token||!c.id)return;
+  if(gPending&&!force){gistPush();return;}
+  if(!navigator.onLine){syncUI('📴 ออฟไลน์','📴 ออฟไลน์อยู่ ใช้ข้อมูลในเครื่องไปก่อน');return;}
+  syncUI('⏳ กำลังซิงก์');
+  try{
+    const g=await gapi('/gists/'+c.id),f=g.files[GFILE];
+    if(!f)throw new Error('ไม่พบไฟล์ข้อมูลใน Gist');
+    const txt=f.truncated?await(await fetch(f.raw_url,{cache:'no-store'})).text():f.content;
+    const remote=JSON.parse(txt),rt=remote._t||0,lt_=state._t||0;
+    if(force||rt>lt_){
+      state=load(remote);localStorage.setItem(LS,JSON.stringify(state));
+      syncSettings();refresh();
+      syncUI('☁️ ซิงก์แล้ว','☁️ ดึงข้อมูลล่าสุดแล้ว '+nowT());
+    }else if(lt_>rt){await gistPush();}
+    else syncUI('☁️ ซิงก์แล้ว','☁️ ข้อมูลตรงกันแล้ว '+nowT());
+  }catch(e){syncUI('⚠️ ซิงก์ไม่สำเร็จ','⚠️ ดึงข้อมูลไม่สำเร็จ: '+e.message);}
+}
+function schedulePush(){
+  if(!gcfg().token)return;
+  gPending=true;syncUI('⏳ รอซิงก์');clearTimeout(gTimer);gTimer=setTimeout(gistPush,3000);
+}
+
+/* ---------- theme ---------- */
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+  const t=state.settings.theme,dark=t==='dark'||(t==='auto'&&mq.matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  $('themeBtn').textContent={auto:'🖥️ ธีม: ตามระบบ',light:'☀️ ธีม: สว่าง',dark:'🌙 ธีม: มืด'}[t];
+  $('themeSel').value=t;
+  document.querySelector('meta[name=theme-color]').content=dark?'#3b2470':'#6d3fc0';
+}
+mq.addEventListener('change',applyTheme);
+$('themeBtn').onclick=()=>{const o=['auto','light','dark'];state.settings.theme=o[(o.indexOf(state.settings.theme)+1)%3];save();applyTheme();};
+
+/* ---------- key dates ---------- */
+const START=D(2027,1,1),END=D(2027,12,31),WEEK9=D(2027,1,11),FEB22=D(2027,2,22),
+CHU1A=D(2027,4,19),N3PREP=D(2027,5,31),N3=D(2027,7,4),CHU1B=D(2027,7,12),
+CHU2=D(2027,8,23),SEP1=D(2027,9,1),N2PREP=D(2027,11,15),N2=D(2027,12,5);
+const TOPIK=()=>fromKey(state.settings.topik);
+const kaishiDays=()=>Math.ceil(1500/+state.settings.kaishi);
+
+const MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MONS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const sd=d=>`${d.getDate()} ${MONS[d.getMonth()]}`;
+const DOWN=['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
+const LG={jp:'ญี่ปุ่น',kr:'เกาหลี',mix:'ทั่วไป',free:'อิสระ'};
+const LGF={jp:'🇯🇵 ญี่ปุ่น',kr:'🇰🇷 เกาหลี',both:'🇯🇵🇰🇷 ทั้งคู่'};
+const HOL={'2027-01-01':'วันขึ้นปีใหม่','2027-04-06':'วันหยุดนักขัตฤกษ์','2027-04-13':'สงกรานต์','2027-04-14':'สงกรานต์','2027-04-15':'สงกรานต์','2027-06-03':'วันหยุดนักขัตฤกษ์','2027-07-28':'วันหยุดนักขัตฤกษ์','2027-08-12':'วันหยุดนักขัตฤกษ์','2027-10-13':'วันหยุดนักขัตฤกษ์','2027-10-23':'วันหยุดนักขัตฤกษ์','2027-12-10':'วันหยุดนักขัตฤกษ์','2027-12-31':'วันสิ้นปี'};
+const READ={'2027-02-01':'📚 ปลดล็อกการอ่าน: ลอง Tadoku Level 0–1 หรือ 福娘童話集 ในเวลาว่าง (ดูแท็บ 📚)','2027-04-18':'📚 จบโชคิวแล้ว! ลองอ่าน あのときの王子くん (เจ้าชายน้อย) หรือ NHK Easy ได้เลย','2027-07-12':'📚 หลังสอบ N3 ลองอ่าน 魔女の宅急便 หรือ よつばと!'};
+const JPN={fast:'ทวนเร็ว Minna บท 1–8',minna:'Minna โชคิว (บท 9–50)',chu1a:'ชูคิว 1 (บท 1–6)',n3prep:'โค้งสุดท้าย N3',n3:'วันสอบ N3',rest:'พักหลังสอบ N3',chu1b:'ชูคิว 1 (บท 7–12)',chu2:'ชูคิว 2 + เตรียม N2',n2prep:'โค้งสุดท้าย N2',n2:'วันสอบ N2',wrap:'ปิดปี + รักษาระดับ'};
+
+/* ---------- resources ---------- */
+const RES=[
+ {cat:'📖 พจนานุกรม',items:[
+  {n:'Naver 일본어사전',u:'https://ja.dict.naver.com',l:'both',d:'ค้นคำญี่ปุ่นแล้วอ่านคำอธิบายภาษาเกาหลี ได้ฝึกสองภาษาในครั้งเดียว ⭐'},
+  {n:'Naver 한자사전',u:'https://hanja.dict.naver.com',l:'both',d:'พจนานุกรมฮันจา ใช้คู่กับการคัดคันจิเพื่อดูเสียงเกาหลีของแต่ละตัว ⭐'},
+  {n:'Jisho.org',u:'https://jisho.org',l:'jp',d:'ญี่ปุ่น–อังกฤษ ค้นคันจิได้ด้วยการวาดหรือเลือกส่วนประกอบ'},
+  {n:'Longdo Dict',u:'https://dict.longdo.com',l:'jp',d:'พจนานุกรมไทย มีคำแปลญี่ปุ่น–ไทย'},
+  {n:'Takoboto',u:'https://takoboto.jp',l:'jp',d:'แอปพจนานุกรมญี่ปุ่นบนมือถือ ใช้ออฟไลน์ได้ เหมาะเปิดบนรถ'},
+  {n:'Weblio 辞書',u:'https://www.weblio.jp',l:'jp',lv:'N3+',d:'พจนานุกรมญี่ปุ่น–ญี่ปุ่น เริ่มใช้หลังสอบ N3'},
+  {n:'Naver 태국어사전',u:'https://dict.naver.com/thkodict/',l:'kr',d:'พจนานุกรมไทย ↔ เกาหลี'},
+  {n:'한국어기초사전 (ภาษาไทย)',u:'https://krdict.korean.go.kr/tha/mainAction',l:'kr',d:'ของสถาบันภาษาเกาหลีแห่งชาติ มีคำแปลไทยพร้อมตัวอย่างประโยค'},
+  {n:'Naver 국어사전',u:'https://ko.dict.naver.com',l:'kr',lv:'TOPIK 5–6',d:'เกาหลี–เกาหลี ช่วยฝึกคิดเป็นภาษาเกาหลี'},
+  {n:'표준국어대사전',u:'https://stdict.korean.go.kr',l:'kr',lv:'TOPIK 5–6',d:'พจนานุกรมมาตรฐาน ใช้เช็กการสะกดสำหรับ 쓰기'}]},
+ {cat:'🧰 เครื่องมือช่วยเรียน',items:[
+  {n:'Yomitan',u:'https://yomitan.wiki',l:'jp',d:'ส่วนขยายเบราว์เซอร์ ชี้ที่คำแล้วเห็นความหมาย และส่งคำเข้า Anki ได้ (ใช้คู่กับ AnkiConnect)'},
+  {n:'Papago',u:'https://papago.naver.com',l:'both',d:'แปลญี่ปุ่น ↔ เกาหลีได้ตรงกว่าการแปลผ่านภาษาอังกฤษ'},
+  {n:'Language Reactor',u:'https://www.languagereactor.com',l:'both',d:'ซับสองภาษาบน Netflix และ YouTube กดดูความหมายคำได้'},
+  {n:'ImmersionKit',u:'https://www.immersionkit.com',l:'jp',d:'ค้นประโยคตัวอย่างจากอนิเมะและละครพร้อมเสียง'},
+  {n:'Massif',u:'https://massif.la/ja',l:'jp',d:'ประโยคตัวอย่างจากนิยายญี่ปุ่นจริง'},
+  {n:'jpdb.io',u:'https://jpdb.io',l:'jp',d:'ดูระดับความยากของนิยายหรืออนิเมะก่อนเลือกอ่านหรือดู'},
+  {n:'Bunpro',u:'https://bunpro.jp',l:'jp',d:'ทวนไวยากรณ์แบบ SRS เรียงตามระดับ JLPT (เสียเงินหลังช่วงทดลอง)'},
+  {n:'JLPT Sensei',u:'https://jlptsensei.com',l:'jp',d:'รวมไวยากรณ์และคันจิแยกตามระดับ N5–N1'},
+  {n:'How to Study Korean',u:'https://www.howtostudykorean.com',l:'kr',lv:'กลาง–สูง',d:'อธิบายไวยากรณ์ละเอียดถึงระดับสูง'}]},
+ {cat:'🃏 Anki Decks & Add-ons',items:[
+  {n:'Kaishi 1.5k',u:'https://ankiweb.net/shared/decks?search=kaishi',l:'jp',lv:'N5–N4',d:'เด็คหลักช่วงแรก (ใช้อยู่แล้ว)'},
+  {n:'เด็ค N3/N2 ต่อจาก Kaishi',u:'https://ankiweb.net/shared/decks?search=JLPT%20N3',l:'jp',lv:'N3–N2',d:'ค้นคำว่า "Tango N3" หรือ "JLPT N3 vocab" เลือกเด็คที่มีเสียงและประโยคตัวอย่าง'},
+  {n:'TOPIK II Vocabulary',u:'https://ankiweb.net/shared/decks?search=TOPIK',l:'kr',lv:'TOPIK 4–6',d:'ค้นคำว่า "TOPIK II" เจอคำที่รู้แล้วกด suspend ได้เลย ไม่ต้องทวนซ้ำ'},
+  {n:'เด็คสำนวน 쓰기 (ทำเอง)',l:'kr',lv:'TOPIK 5–6',d:'สำนวนเชื่อมประโยคสำหรับข้อ 53–54 เช่น ~에 따르면, ~(으)ㄹ 뿐만 아니라 ทำเป็นการ์ด cloze วันละ 2–3 ใบ ⭐'},
+  {n:'AnkiConnect (2055492159)',u:'https://ankiweb.net/shared/info/2055492159',l:'both',d:'add-on เชื่อม Yomitan กับ Anki สร้างการ์ดจากคำที่เจอตอนอ่าน'},
+  {n:'Review Heatmap (1771074083)',u:'https://ankiweb.net/shared/info/1771074083',l:'both',d:'add-on แสดง heatmap การทวน ช่วยรักษา streak'},
+  {n:'AnkiDroid',u:'https://play.google.com/store/apps/details?id=com.ichi2.anki',l:'both',d:'Anki บน Android (ฟรี) มี whiteboard ให้คัดคันจิบนการ์ดได้ ส่วน iPhone ใช้ AnkiMobile ⭐'}]},
+ {cat:'📰 ฝึกอ่าน (ญี่ปุ่น)',items:[
+  {n:'Tadoku Free Books',u:'https://tadoku.org/japanese/en/free-books-en/',l:'jp',lv:'N5–N3',d:'Graded readers ฟรีพร้อมเสียง Level 0–5 เริ่มอ่านได้ตั้งแต่เดือนแรก ⭐'},
+  {n:'福娘童話集',u:'https://hukumusume.com',l:'jp',lv:'N5–N4',d:'นิทานญี่ปุ่นสั้น ๆ หลายเรื่องมีเสียงอ่าน'},
+  {n:'Watanoc',u:'https://watanoc.com',l:'jp',lv:'N5–N3',d:'บทความสั้นแบ่งตามระดับ เรื่องวัฒนธรรมและชีวิตประจำวัน'},
+  {n:'NHK News Web Easy',u:'https://www3.nhk.or.jp/news/easy/',l:'jp',lv:'N4–N3',d:'ข่าวภาษาง่าย มีฟุริงานะและเสียงอ่าน'},
+  {n:'Satori Reader',u:'https://www.satorireader.com',l:'jp',lv:'N4–N2',d:'เรื่องสั้นต่อเนื่อง มีคำอธิบายไวยากรณ์ (บางส่วนเสียเงิน)'},
+  {n:'青空文庫 (Aozora Bunko)',u:'https://www.aozora.gr.jp',l:'jp',lv:'N3+',d:'วรรณกรรมอ่านฟรี มี「あのときの王子くん」ซึ่งเป็นเจ้าชายน้อยฉบับแปลของ 大久保ゆう'}]},
+ {cat:'🎧 ฝึกฟัง (ญี่ปุ่น)',items:[
+  {n:'Nihongo con Teppei',u:'https://nihongoconteppei.com',l:'jp',lv:'N5–N3',d:'พอดแคสต์ตอนละ 5–10 นาที เหมาะฟังบนรถ ⭐'},
+  {n:'Comprehensible Japanese',u:'https://cijapanese.com',l:'jp',lv:'N5–N3',d:'วิดีโอเล่าเรื่องช้า ๆ พร้อมภาพประกอบ'},
+  {n:'JLPT ข้อสอบตัวอย่างทางการ',u:'https://www.jlpt.jp/e/samples/forlearners.html',l:'jp',d:'ข้อสอบตัวอย่างและไฟล์เสียงจากผู้จัดสอบ'}]},
+ {cat:'🇰🇷 อ่าน & ฟัง (เกาหลี ระดับ TOPIK 4–6)',items:[
+  {n:'TOPIK (ทางการ)',u:'https://www.topik.go.kr',l:'kr',d:'ประกาศวันสอบ ข้อสอบเก่าและเฉลย'},
+  {n:'TOPIK Guide',u:'https://www.topikguide.com',l:'kr',d:'ข้อสอบเก่า ตัวอย่างเรียงความ 쓰기 และคำศัพท์'},
+  {n:'Talk To Me In Korean',u:'https://talktomeinkorean.com',l:'kr',lv:'กลาง–สูง',d:'ซีรีส์ Iyagi เป็นบทสนทนาของเจ้าของภาษาล้วน เหมาะฝึกฟังระดับสูง'},
+  {n:'Naver News',u:'https://news.naver.com',l:'kr',lv:'TOPIK 5–6',d:'อ่านวันละ 1 ข่าว หมวดสังคมและวัฒนธรรมตรงกับแนวข้อสอบ 읽기 ระดับสูง'},
+  {n:'Naver Webtoon',u:'https://comic.naver.com',l:'kr',lv:'TOPIK 3–5',d:'เว็บตูนต้นฉบับ ได้ภาษาพูดที่ใช้จริง'}]},
+ {cat:'✍️ ฝึกเขียน & พูด',items:[
+  {n:'LangCorrect',u:'https://langcorrect.com',l:'both',d:'โพสต์ไดอารี่ให้เจ้าของภาษาช่วยแก้ ฟรี เหมาะใช้ฝึก 쓰기 ⭐'},
+  {n:'HelloTalk',u:'https://www.hellotalk.com',l:'both',d:'แอปแลกเปลี่ยนภาษา แชทและคุยเสียงกับคนญี่ปุ่นหรือเกาหลี'},
+  {n:'italki',u:'https://www.italki.com',l:'both',d:'เรียนตัวต่อตัวกับครูออนไลน์ ฝึกพูด หรือให้ครูตรวจ 쓰기'}]}
+];
+const BOOKS=[
+ {id:'tadoku',t:'Tadoku Graded Readers Level 0–2',l:'jp',lv:'N5–N4',d:'เริ่มได้ตั้งแต่ ก.พ. ใช้เวลาเล่มละ 10–15 นาที'},
+ {id:'yotsuba',t:'よつばと!',l:'jp',lv:'N4–N3',d:'มังงะชีวิตประจำวัน ภาษาพูดจริง มีฟุริงานะ'},
+ {id:'shirokuma',t:'しろくまカフェ',l:'jp',lv:'N4–N3',d:'มังงะตลกสบาย ๆ บทสนทนาสั้น'},
+ {id:'prince_jp',t:'星の王子さま / あのときの王子くん',l:'jp',lv:'N3',d:'เจ้าชายน้อย อ่านเทียบกับฉบับไทยหรือเกาหลี (ฉบับฟรีอยู่ใน Aozora)'},
+ {id:'kiki',t:'魔女の宅急便 (角野栄子)',l:'jp',lv:'N3',d:'นิยายเด็ก ภาษาอบอุ่น อ่านง่ายขึ้นถ้าเคยดูอนิเมะ'},
+ {id:'totto',t:'窓ぎわのトットちゃん',l:'jp',lv:'N3–N2',d:'โต๊ะโตะจัง แต่ละตอนสั้น อ่านจบได้ทีละตอน'},
+ {id:'nishi',t:'西の魔女が死んだ (梨木香歩)',l:'jp',lv:'N3–N2',d:'นิยายสั้น ภาษาสวย'},
+ {id:'namiya_jp',t:'ナミヤ雑貨店の奇蹟 (東野圭吾)',l:'jp',lv:'N2',d:'อ่านฉบับเกาหลีก่อน แล้วค่อยอ่านฉบับญี่ปุ่น ⭐'},
+ {id:'kitchen',t:'キッチン (吉本ばなな)',l:'jp',lv:'N2',d:'นิยายสั้น เหมาะช่วงเตรียมสอบ N2'},
+ {id:'prince_kr',t:'어린 왕자',l:'kr',lv:'TOPIK 3–4',d:'อ่านอุ่นเครื่อง ใช้เทียบกับฉบับญี่ปุ่น'},
+ {id:'dallergut',t:'달러구트 꿈 백화점 (이미예)',l:'kr',lv:'TOPIK 4–5',d:'แฟนตาซีอบอุ่น ภาษาไม่ยาก'},
+ {id:'almond',t:'아몬드 (손원평)',l:'kr',lv:'TOPIK 4–5',d:'ประโยคและบทสั้น อ่านได้เร็ว'},
+ {id:'convenience',t:'불편한 편의점 (김호연)',l:'kr',lv:'TOPIK 5',d:'มีภาษาพูดในชีวิตประจำวันเยอะ'},
+ {id:'namiya_kr',t:'나미야 잡화점의 기적',l:'kr',lv:'TOPIK 5',d:'ฉบับแปลเกาหลี ใช้เป็นสะพานไปอ่านฉบับญี่ปุ่น'},
+ {id:'kimjiyoung',t:'82년생 김지영 (조남주)',l:'kr',lv:'TOPIK 5–6',d:'ประเด็นสังคม ได้คำศัพท์ไปใช้ใน 쓰기 ข้อ 54'},
+ {id:'hankang',t:'소년이 온다 (한강)',l:'kr',lv:'TOPIK 6',d:'วรรณกรรมระดับสูงของนักเขียนรางวัลโนเบล ค่อย ๆ อ่านหลังสอบ'}
+];
+
+/* ---------- kanji target ---------- */
+const KJ=[[START,0],[D(2027,4,30),300],[D(2027,6,30),650],[D(2027,11,30),1000],[END,1050]];
+function kanjiTarget(d){
+  for(let i=1;i<KJ.length;i++){if(N(d)<=N(KJ[i][0])){const[a,va]=KJ[i-1],[b,vb]=KJ[i];return Math.max(0,Math.round(va+(vb-va)*diff(a,d)/diff(a,b)));}}
+  return 1050;
+}
+
+/* ---------- Anki ---------- */
+function anki(d){
+  const n=diff(START,d)+1,per=+state.settings.kaishi;
+  if(n<=kaishiDays())return{text:`Anki Kaishi 1.5k: ทวนให้หมดก่อน แล้วเรียนใหม่ ${per} ใบ`,sub:`Kaishi สะสม ${Math.min(n*per,1500)}/1500 คำ`};
+  if(lt(d,N3PREP))return{text:'Anki: ทวน Kaishi + เด็ค N4–N3 ใหม่ 15 ใบ'};
+  if(!lt(N3,d))return{text:'Anki: ทวนอย่างเดียว (งดคำใหม่ช่วงโค้งสุดท้าย N3)'};
+  if(lt(d,CHU1B))return{text:'Anki: ทวนอย่างเดียว (สัปดาห์พัก)'};
+  if(lt(d,N2PREP))return{text:'Anki: ทวน + เด็ค N2 ใหม่ 15 ใบ'};
+  if(!lt(N2,d))return{text:'Anki: ทวนอย่างเดียว (งดคำใหม่ช่วงโค้งสุดท้าย N2)'};
+  return{text:'Anki: ทวน + ใหม่ 10 ใบ (โหมดรักษาระดับ)'};
+}
+function ankiKr(K){
+  const n=+state.settings.krNew;
+  if(K.ph==='exam')return null;
+  if(K.ph==='pre')return n?`Anki เกาหลี: คำศัพท์ TOPIK II ใหม่ ${n} ใบ + ทวน`:'Anki เกาหลี: ทวนอย่างเดียว';
+  if(K.ph==='rush')return'Anki เกาหลี: ทวนอย่างเดียว (โค้งสุดท้าย TOPIK)';
+  return'Anki เกาหลี: ทวน + sentence mining 3–5 ใบจาก DIDI/วาไรตี้ (สำนวนที่อยากพูดได้)';
+}
+
+/* ---------- Japanese ---------- */
+function jpPhase(d){
+  if(lt(d,WEEK9))return'fast';if(lt(d,CHU1A))return'minna';if(lt(d,N3PREP))return'chu1a';
+  if(lt(d,N3))return'n3prep';if(same(d,N3))return'n3';if(lt(d,CHU1B))return'rest';
+  if(lt(d,CHU2))return'chu1b';if(lt(d,N2PREP))return'chu2';if(lt(d,N2))return'n2prep';
+  if(same(d,N2))return'n2';return'wrap';
+}
+function jp(d){
+  const ph=jpPhase(d),i=(d.getDay()+6)%7,r={ph,main:'',audio:'',review:'',evening:''};
+  if(ph==='fast'){
+    const m={1:1,2:2,4:3,5:4,6:5,7:6,8:7,9:8}[d.getDate()];
+    const upto=d.getDate()<=3?2:8;
+    if(m){r.tag=`บท ${m}`;r.progress=`Minna บท ${m}/50`;
+      r.main=`Minna บท ${m} (ทวนเร็ว 1 บท/วัน): ศัพท์ → 文型・例文 → 練習 → 問題`;
+      r.audio=`ฟัง 会話 บท ${m} วน 3 รอบ แล้วลอง shadowing`;}
+    else r.tag=`ทวน 1–${upto}`;
+    r.review=`ทวน Minna บท 1–${upto}: เปิดศัพท์/文型 + ทำ 問題 ข้อที่ผิดซ้ำ`;
+    r.evening='ทำ 問題 ท้ายบทที่ยังไม่แม่น + จดไวยากรณ์คู่ JP–KR ลงสมุด';
+    if(d.getDate()===1)r.setup=true;
+  }
+  else if(ph==='minna'){
+    const dd=diff(WEEK9,d),base=9+3*Math.floor(dd/7);
+    r.review=`ทวน Minna บท ${base}–${base+2}: เปิดศัพท์/文型 + ทำ 問題 ข้อที่ผิดซ้ำ + อ่าน 会話 ออกเสียง`;
+    if(i===6){r.tag=`ทวน ${base}–${base+2}`;}
+    else{
+      const L=base+Math.floor(i/2),day=i%2+1,bk=L<=25?'โชคิว 1':'โชคิว 2';
+      r.tag=`บท ${L}`;r.progress=`Minna บท ${L}/50 (${bk})`;
+      r.main=day===1?`Minna บท ${L} (วันที่ 1/2): คำศัพท์ + 文型・例文 + อ่านคำอธิบายไวยากรณ์ฉบับไทย`
+                    :`Minna บท ${L} (วันที่ 2/2): 練習 A・B・C + 問題 → จดประโยคที่ผิดลง Anki (ไม่เกิน 5 ใบ)`;
+      r.audio=day===1?`ฟัง 会話 บท ${L} วนหลายรอบ (ฟังเอาเรื่องก่อน)`:`Shadowing 会話 บท ${L} (ขยับปากเบา ๆ)`;
+      if(L===25&&day===2)r.event='🎉 จบ Minna โชคิว เล่ม 1 (บท 25)';
+      if(L===50&&day===2)r.event='🎉 จบ Minna โชคิว ครบ 50 บท!';
+    }
+    r.evening='ทำ 問題 ท้ายบท Minna ที่ยังไม่แม่น + ทวนไวยากรณ์ที่ผิด (ใช้สมุดคู่ JP–KR)';
+  }
+  else if(['chu1a','chu1b','chu2'].includes(ph)){
+    const[s,b,f,last]={chu1a:[CHU1A,1,1,6],chu1b:[CHU1B,1,7,12],chu2:[CHU2,2,1,12]}[ph];
+    const L=f+Math.floor(diff(s,d)/7),bk=`ชูคิว ${b} บท ${L}`;
+    r.tag=i===6?`ทวนชูคิว${b}-${L}`:`ชูคิว${b}-${L}`;r.progress=`ชูคิว ${b}: บท ${L}/12`;
+    r.main=[`${bk}: คำศัพท์ + 読む・書く อ่าน 本文 รอบแรก`,`${bk}: 読む・書く ทำ 内容確認 + ไวยากรณ์ในบทอ่าน`,`${bk}: 話す・聞く บทสนทนา + ฟังไฟล์เสียง`,`${bk}: 文法・練習 แบบฝึกไวยากรณ์`,`${bk}: 問題 ท้ายบท → จดประโยคที่ผิดลง Anki`,`${bk}: ตามงานที่ค้าง + อ่าน 本文 ออกเสียง 1 รอบ`][i]||'';
+    r.review=`ทวน ${bk} ทั้งบท + อ่าน 本文 ออกเสียง + ทำข้อที่ผิดซ้ำ`;
+    r.audio=`ฟังไฟล์เสียง ${bk} / shadowing ประโยคที่ชอบ`;
+    if(L===last&&i===4)r.event=ph==='chu1a'?'🎉 จบชูคิว 1 ครึ่งแรก (บท 1–6)':ph==='chu1b'?'🎉 จบชูคิว 1 ครบเล่ม':'🎉 จบชูคิว 2 ครบเล่ม!';
+    r.evening=ph==='chu1a'?'Sou Matome N3 文法 1 วัน (1日分) + ทวนคันจิ N3'
+      :(lt(d,SEP1)?'อ่าน NHK Web Easy 1 บทความ + ทวนไวยากรณ์ชูคิว':'Shin Kanzen / Sou Matome N2: ไวยากรณ์ 1 หัวข้อ + 読解 1 บท');
+  }
+  else if(ph==='n3prep'||ph==='n2prep'){
+    const lv=ph==='n3prep'?'N3':'N2';
+    r.tag=`โค้งสุดท้าย ${lv}`;
+    r.main=[`文字・語彙 ${lv}: Sou Matome คำศัพท์ 1 วัน + โจทย์ 20 ข้อ`,`文法 ${lv}: โจทย์ไวยากรณ์ 25 ข้อ + ทวนข้อที่ผิด`,`読解 ${lv}: อ่านจับเวลา 2–3 บทความ`,`聴解 ${lv}: ข้อสอบเก่า 1 พาร์ต + อ่าน script ข้อที่ผิด`,`ทวนสมุดจดข้อผิด (語彙 + 文法) ${lv}`,`ทวนสมุดจดข้อผิด 30 นาที ก่อนทำ mock`][i]||'';
+    r.review=`วิเคราะห์ข้อผิดจาก mock ${lv} เมื่อวาน + จดลงสมุด`;
+    r.audio=`ฟัง 聴解 ${lv} / shadowing`;
+    r.evening=i===2?`${lv} mock ครึ่งชุด (文法 + 読解) จับเวลา`:`ฝึกส่วนที่อ่อนที่สุดจาก mock ${lv}`;
+    r.mock=`${lv} mock เต็มชุด จับเวลาจริงตามตารางสอบ`;
+  }
+  else if(ph==='rest'){
+    r.tag='พักหลังสอบ';
+    r.main='พักสมอง: อ่านเนื้อเพลงญี่ปุ่นที่ชอบ แปลเล่น ๆ 20–30 นาที';
+    r.audio='ฟังเพลง/พอดแคสต์ญี่ปุ่นสบาย ๆ';
+    r.review='สรุปจุดอ่อนจาก N3 + เตรียมเริ่มชูคิว 1 บท 7';
+    r.evening='ว่าง หรืออ่าน NHK Web Easy 1 บทความ';
+    r.mock='จดสิ่งที่จำได้จากข้อสอบ N3 + สรุปจุดอ่อน';
+  }
+  else if(ph==='wrap'){
+    r.tag='รักษาระดับ';
+    r.main='อ่านภาษาญี่ปุ่นที่ชอบ (NHK Easy / มังงะ / นิยายจากชั้นหนังสือ) 45 นาที';
+    r.audio='ฟังพอดแคสต์/วาไรตี้ญี่ปุ่น + shadowing';
+    r.review='ทวนไวยากรณ์ N2 ที่ยังไม่แม่น + สรุปความคืบหน้า';
+    r.evening='เขียนไดอารี่ญี่ปุ่นสั้น ๆ 5–8 ประโยค (โพสต์ LangCorrect ได้)';
+    r.mock='ดูซีรีส์/วาไรตี้ญี่ปุ่นแบบซับญี่ปุ่น 1 ตอน';
+    if(key(d)==='2027-12-26')r.event='📊 สรุปทั้งปี + วางแผนปี 2028';
+  }
+  return r;
+}
+
+/* ---------- Korean ---------- */
+function kr(d){
+  const t=diff(TOPIK(),d),i=(d.getDay()+6)%7;
+  const ph=t<-21?'pre':t<0?'rush':t===0?'exam':lt(d,D(2027,7,1))?'light':'fluent';
+  const r={ph};
+  r.phaseName={pre:'เตรียม TOPIK',rush:'โค้งสุดท้าย TOPIK',exam:'วันสอบ TOPIK',light:'เกาหลีแบบเบา',fluent:'ฝึกพูด–เขียนให้คล่อง'}[ph];
+  r.commute={pre:'DIDI podcast / วาไรตี้ไอดอล — จดสำนวนใหม่ 3 อัน',rush:'ฟัง TOPIK 듣기 ข้อสอบเก่า (เน้นข้อ 30–50)',light:'DIDI / วาไรตี้ไอดอล — shadowing ประโยคที่ชอบ 5 นาที',fluent:'DIDI / วาไรตี้ไอดอล — shadowing ประโยคที่ชอบ 5 นาที',exam:''}[ph];
+  const ev={
+    pre:{0:'TOPIK 쓰기 ข้อ 51–52 + อ่านจับเวลา 10 ข้อ',2:'TOPIK 쓰기 ข้อ 53 (200–300자) + อ่านจับเวลา 10 ข้อ',4:'TOPIK 쓰기 ข้อ 54 (600–700자) จับเวลา 50 นาที'},
+    rush:{0:'TOPIK 읽기 ครึ่งชุด จับเวลา + ทวนคำศัพท์ระดับสูง',2:'TOPIK 쓰기 51–54 ครบชุด จับเวลา 50 นาที',4:'TOPIK 듣기 ครึ่งชุด + ทวนสำนวน 쓰기'},
+    light:{1:'เขียนไดอารี่เกาหลี 1 หน้า (일기) + ทวนสำนวน',3:'พูดสรุปวาไรตี้/พอดแคสต์ 3–5 นาที อัดเสียงฟังตัวเอง'},
+    fluent:{1:'เขียนความเห็น 400–600자 จากข่าวหรือวาไรตี้ที่ดู (โพสต์ LangCorrect ได้)',3:'พูดสรุป + อัดเสียง หรือ language exchange 1 ชม.'}
+  }[ph]||{};
+  r.evening=ev[i]||null;
+  r.evTag=(ph==='pre'||ph==='rush')?'TOPIK 쓰기':'KR พูด/เขียน';
+  r.bus=(ph==='pre'||ph==='rush')?{lang:'kr',text:'🚌 ทำโจทย์ TOPIK 읽기 บนมือถือ 10 ข้อ'}:{lang:'jp',text:'🚌 ฟังเพลงญี่ปุ่นพร้อมดูเนื้อเพลง หรือ Nihongo con Teppei'};
+  return r;
+}
+
+/* ---------- Saturday block ---------- */
+function satMock(d,J,K){
+  if(J.ph==='n3prep'||J.ph==='n2prep')return{lang:'jp',tag:'JP Mock',text:J.mock};
+  if(K.ph==='pre')return lt(d,FEB22)?{lang:'kr',tag:'TOPIK 읽기',text:'TOPIK 읽기 ครึ่งชุด จับเวลา + ทวน 쓰기 ที่เขียนในสัปดาห์'}:{lang:'kr',tag:'TOPIK Mock',text:'TOPIK II ข้อสอบเก่าเต็มชุด จับเวลาจริง'};
+  if(K.ph==='rush')return{lang:'kr',tag:'TOPIK Mock',text:'TOPIK II เต็มชุด จับเวลาจริงตามตารางสอบ'};
+  if(J.mock)return{lang:'jp',tag:'JP',text:J.mock};
+  if(J.ph==='chu2'&&!lt(d,SEP1))return Math.floor(diff(SEP1,d)/7)%2===0
+    ?{lang:'jp',tag:'N2 Mock',text:'N2 mock ครึ่งชุด (文字語彙文法 หรือ 読解) จับเวลา'}
+    :{lang:'kr',tag:'KR เขียน',text:'เกาหลี: เขียนเรียงความ 1 เรื่อง + พูดสรุปอัดเสียง'};
+  if(J.ph==='chu1a')return{lang:'jp',tag:'N3 เสริม',text:'Sou Matome N3 ส่วนที่ค้าง + 聴解 N3 1 ชุดย่อย'};
+  return{lang:'kr',tag:'KR เขียน',text:'เกาหลี: เขียนเรียงความ 1 เรื่อง + พูดสรุปอัดเสียง'};
+}
+
+/* ---------- events ---------- */
+function events(d){
+  const e=[],k=key(d);
+  if(HOL[k])e.push(`🏖️ ${HOL[k]} (ถ้าบริษัทหยุด ตารางจะเป็นแบบวันหยุดให้อัตโนมัติ)`);
+  if(k==='2027-01-01')e.push('🎍 วันแรกของแผน! 1–3 ม.ค. ใช้ลองตาราง แล้วเริ่มเต็มระบบจันทร์ 4 ม.ค.');
+  if(k==='2027-03-01')e.push('📝 เช็กประกาศและสมัคร JLPT รอบ ก.ค. (ปกติเปิดรับช่วง มี.ค.)');
+  if(k==='2027-08-02')e.push('📝 เช็กประกาศและสมัคร JLPT รอบ ธ.ค. (ปกติเปิดรับช่วง ส.ค.)');
+  if(READ[k])e.push(READ[k]);
+  if(diff(d,TOPIK())===70)e.push('📝 เช็กกำหนดรับสมัคร TOPIK รอบที่จะสอบ');
+  if(diff(START,d)===kaishiDays()-1)e.push('🎉 จบ Kaishi 1.5k ครบ 1,500 คำ!');
+  if(diff(d,TOPIK())===21)e.push('🔥 เข้าโค้งสุดท้าย TOPIK (3 สัปดาห์)');
+  return e;
+}
+
+/* ---------- daily plan ---------- */
+function plan(d){
+  const k=key(d),J=jp(d),K=kr(d),A=anki(d),KA=ankiKr(K),T=TOPIK(),dow=d.getDay();
+  const P={tasks:[],tags:[],events:events(d),J,K,A,mode:null,note:null};
+  const kanji={id:'kanji',time:'21:30–22:00',lang:'jp',text:'✍️ คัดคันจิ 5–8 คำจากที่เจอวันนี้ (เขียนเสียงฮันจาเกาหลีข้าง ๆ)',sub:`เป้าสะสม ~${kanjiTarget(d)} ตัว`};
+  const ankiT=time=>({id:'anki',time,lang:'jp',text:A.text,sub:A.sub});
+  const ankiK=(time,sub)=>KA?{id:'ankikr',time,lang:'kr',text:KA,sub}:null;
+
+  for(const[ed,name,lang]of[[T,'TOPIK II','kr'],[N3,'JLPT N3','jp'],[N2,'JLPT N2','jp']]){
+    if(same(d,ed)){
+      P.tags.push({c:'ex',t:'🎯 '+name});
+      P.tasks=[{id:'x1',time:'เช้า',lang,text:'ทวนโน้ตสรุปที่จดไว้ 15–20 นาที (ไม่อ่านเนื้อหาใหม่)'},
+        {id:'x2',time:'ก่อนออกจากบ้าน',lang:'mix',text:'เช็กบัตรประชาชน / บัตรเข้าสอบ / เครื่องเขียนตามประกาศ'},
+        {id:'x3',time:'สอบ',lang,text:`🎯 สอบ ${name} — ${lang==='kr'?'화이팅!':'がんばって!'}`},
+        {id:'x4',time:'หลังสอบ',lang:'free',free:true,text:'พักผ่อนเต็มที่ ให้รางวัลตัวเอง 🎁'}];
+      return P;
+    }
+    if(diff(d,ed)===1){
+      P.tags.push({c:'ev',t:'พรุ่งนี้สอบ'});
+      P.tasks=[{id:'anki',time:'เช้า',lang:'mix',text:'Anki ทวนอย่างเดียว (ญี่ปุ่น + เกาหลี)'},
+        {id:'y1',time:'ช่วงว่าง',lang,text:`อ่านสมุดสรุป/ข้อผิด ${name} แบบเบา ๆ ไม่เกิน 1 ชม.`},
+        {id:'y2',time:'เย็น',lang:'mix',text:'เตรียมเอกสาร เช็กสถานที่สอบและการเดินทาง'},
+        {id:'y3',time:'21:30',lang:'free',free:true,text:'เข้านอนเร็ว วันนี้งดคัดคันจิ'}];
+      P.events.push(`⏰ พรุ่งนี้สอบ ${name}`);
+      return P;
+    }
+  }
+
+  if(J.tag)P.tags.push({c:'jp',t:J.tag});
+
+  if(dow===6){
+    const m=satMock(d,J,K);P.tags.push({c:m.lang,t:m.tag});
+    P.tasks.push(ankiT('08:00–08:15'),ankiK('08:15–08:30'),
+      {id:'main',time:'08:30–09:30',lang:'jp',text:J.main||J.review},
+      {id:'mock',time:'09:30–11:15',lang:m.lang,text:m.text},
+      {id:'f1',time:'บ่าย–เย็น',lang:'free',free:true,text:'เวลาว่าง / ตามงานเย็นวันธรรมดาที่พลาด / อ่านเล่มจากชั้นหนังสือ 📚'},
+      kanji);
+  } else if(dow===0){
+    P.tasks.push(ankiT('08:00–08:15'),ankiK('08:15–08:30'),
+      {id:'rev',time:'08:30–10:00',lang:'jp',text:'🔁 '+J.review},
+      {id:'kjrev',time:'10:00–10:30',lang:'jp',text:'ทวนคันจิทั้งสัปดาห์: ปิดคำอ่าน แล้วเขียนจากความหมาย'});
+    if(add(d,7).getMonth()!==d.getMonth()){
+      P.tasks.push({id:'check',time:'10:45–12:45',lang:'mix',text:'📊 วันเช็กผล: ทำข้อสอบเก่า 1 ชุด (ภาษาที่ใกล้สอบกว่า) แล้วปรับแผนเดือนหน้า'});
+      P.tags.push({c:'ev',t:'📊 เช็กผล'});
+    }
+    P.tasks.push({id:'f1',time:'ที่เหลือ',lang:'free',free:true,text:'ดูวาไรตี้เกาหลี/ญี่ปุ่นเพื่อความบันเทิง ไม่ต้องจด'},
+      {id:'f2',time:'ก่อนนอน',lang:'free',free:true,text:'อ่านนิยายไทย/อังกฤษ หรือหนังสือง่าย ๆ จากแท็บ 📚'});
+  } else {
+    const mode=state.mode[k]||(HOL[k]?'holiday':'cafe');P.mode=mode;
+    const ev=K.evening?{lang:'kr',text:K.evening}:{lang:'jp',text:J.evening};
+    if(K.evening&&mode!=='home')P.tags.push({c:'kr',t:K.evTag});
+    if(mode==='holiday'){
+      P.tasks.push(ankiT('08:00–08:15'),ankiK('08:15–08:30'),
+        {id:'main',time:'08:30–09:30',lang:'jp',text:J.main||J.review},
+        {id:'audio',time:'09:30–10:15',lang:'jp',text:J.audio},
+        {id:'eve',time:'10:15–11:45',lang:ev.lang,text:ev.text},
+        {id:'f1',time:'ที่เหลือ',lang:'free',free:true,text:'พักผ่อน / ฟัง DIDI หรือดูวาไรตี้ตามสบาย'},
+        kanji);
+    } else {
+      P.tasks.push(ankiT('05:00–05:15'),
+        {id:'main',time:'05:15–06:15',lang:'jp',text:J.main||J.review},
+        {id:'audio',time:'06:45–07:45 (บนรถ)',lang:'jp',text:J.audio},
+        {id:'krc',time:'07:45–09:00 (บนรถ)',lang:'kr',text:K.commute},
+        ankiK('พักเที่ยง 15 นาที','ถ้า Anki ญี่ปุ่นเมื่อเช้ายังค้าง ให้เคลียร์ญี่ปุ่นก่อน'));
+      if(mode==='cafe')P.tasks.push({id:'eve',time:'18:30–20:00 ☕',lang:ev.lang,text:ev.text});
+      else{P.tasks.push({id:'bus',time:'ขากลับ',lang:K.bus.lang,text:K.bus.text});
+        P.note=`งานช่วงเย็นวันนี้ (${ev.text}) ย้ายไปทำวันเสาร์ช่วงบ่ายได้ ถ้าไม่ไหวก็ข้ามได้`;}
+      P.tasks.push({id:'f1',time:'20:30–21:30',lang:'free',free:true,text:'เวลาส่วนตัว / อ่านนิยายไทย–อังกฤษ'},
+        kanji,
+        {id:'f2',time:'22:00–22:30',lang:'free',free:true,text:'เข้านอน (เพื่อตื่น 05:00)'});
+    }
+  }
+  P.tasks=P.tasks.filter(Boolean);
+  if(J.setup)P.tasks.splice(1,0,{id:'setup',time:'ก่อนเริ่ม',lang:'mix',text:'ตั้งค่า Anki (FSRS, retention 0.9) + ดาวน์โหลดเด็ค TOPIK II + เตรียมสมุดคัดคันจิ และสมุดคู่ไวยากรณ์ JP–KR'});
+  if(J.event)P.events.push(J.event);
+  return P;
+}
+
+/* ---------- progress ---------- */
+const isDone=(k,id)=>!!(state.done[k]&&state.done[k][id]);
+function stats(d,P=plan(d)){
+  const k=key(d),req=P.tasks.filter(t=>!t.free),n=req.filter(t=>isDone(k,t.id)).length;
+  return{n,total:req.length,complete:!!state.bad[k]||(req.length>0&&n===req.length)};
+}
+function yearStats(){const a=[];for(let d=new Date(START);N(d)<=N(END);d=add(d,1)){const P=plan(d);a.push(Object.assign({d,k:key(d),P},stats(d,P)));}return a;}
+function streakInfo(arr){
+  const t=N(new Date());let best=0,run=0,done=0;
+  for(const x of arr){const n=N(x.d);if(n>t)break;if(x.complete){run++;done++;if(run>best)best=run;}else if(n<t)run=0;}
+  return{cur:run,best,done};
+}
+
+/* ---------- render: plan ---------- */
+const today=new Date();
+let sel=(N(today)>=N(START)&&N(today)<=N(END))?new Date(today.getFullYear(),today.getMonth(),today.getDate()):new Date(START);
+let viewM=sel.getMonth();
+
+function renderKpis(arr){
+  const t=new Date(),cd=x=>{const n=diff(t,x);return n>0?`${n} วัน`:n===0?'วันนี้!':'สอบแล้ว ✓'},si=streakInfo(arr);
+  const first=N(t)<N(START)?`<div class="kpi"><div class="l">🚀 เริ่มแผนในอีก</div><div class="v">${diff(t,START)} วัน</div></div>`:'';
+  $('kpis').innerHTML=first+[['🇰🇷 TOPIK',cd(TOPIK())],['🇯🇵 JLPT N3',cd(N3)],['🇯🇵 JLPT N2',cd(N2)],['🔥 Streak',si.cur+' วัน'],['✅ ทำครบแล้ว',si.done+' วัน']]
+    .map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+}
+function renderCal(arr){
+  $('mTitle').textContent=`${MON[viewM]} 2027`;
+  $('prevM').disabled=viewM===0;$('nextM').disabled=viewM===11;
+  const first=new Date(2027,viewM,1),off=(first.getDay()+6)%7,t=new Date();
+  let h='';for(let i=0;i<off;i++)h+='<div class="day empty"></div>';
+  arr.filter(x=>x.d.getMonth()===viewM).forEach(x=>{
+    const d=x.d,P=x.P,cls=['day'];
+    if(same(d,t))cls.push('today');if(same(d,sel))cls.push('sel');
+    if(d.getDay()===0||d.getDay()===6||HOL[x.k])cls.push('weekend');if(x.complete)cls.push('done');
+    const tags=P.tags.slice(0,2).map(g=>`<span class="tag ${g.c}">${g.t}</span>`).join('');
+    h+=`<div class="${cls.join(' ')}" data-k="${x.k}"><div class="n">${d.getDate()}${P.events.length?' 📌':''}</div>${tags}<div class="bar"><i style="width:${x.total?Math.round(x.n/x.total*100):0}%"></i></div></div>`;
+  });
+  $('days').innerHTML=h;
+}
+function renderDetail(){
+  const d=sel,k=key(d),P=plan(d),s=stats(d,P),J=P.J,K=P.K,im=state.imm[k]||{};
+  const chips=[`<span class="chip jp">🇯🇵 ${JPN[J.ph]}</span>`,`<span class="chip kr">🇰🇷 ${K.phaseName}</span>`];
+  if(J.progress)chips.push(`<span class="chip">${J.progress}</span>`);
+  if(P.A.sub)chips.push(`<span class="chip">${P.A.sub}</span>`);
+  chips.push(`<span class="chip">✍️ คันจิเป้า ~${kanjiTarget(d)} ตัว</span>`);
+  let h=`<div class="dnav"><button data-step="-1">‹</button><div><div class="dt">${DOWN[d.getDay()]}ที่ ${d.getDate()} ${MON[d.getMonth()]} 2027</div><div class="muted small">พ.ศ. 2570 · ทำแล้ว ${s.n}/${s.total}${s.complete?' ✅':''}</div></div><button data-step="1">›</button></div>`;
+  h+=`<div class="chips">${chips.join('')}</div>`;
+  P.events.forEach(e=>h+=`<div class="event">${e}</div>`);
+  if(P.mode)h+=`<div class="modes">${[['cafe','☕ นั่งร้านกาแฟ'],['home','🚌 กลับบ้านเลย'],['holiday','🏖️ วันหยุด']].map(([v,l])=>`<button data-mode="${v}" class="${P.mode===v?'on':''}">${l}</button>`).join('')}</div>`;
+  P.tasks.forEach(t=>{
+    const on=isDone(k,t.id);
+    h+=`<label class="task ${t.lang} ${on?'checked':''}">${t.free?'<span class="dot">•</span>':`<input type="checkbox" data-id="${t.id}" ${on?'checked':''}>`}<div><div class="time">${t.time}<span class="lg ${t.lang}">${LG[t.lang]}</span></div><div class="txt">${t.text}</div>${t.sub?`<div class="muted small">${t.sub}</div>`:''}</div></label>`;
+  });
+  if(P.note)h+=`<div class="note small">💡 ${P.note}</div>`;
+  h+=`<div class="imm"><span class="small muted">⏱️ immersion เพิ่มเติม (นาที):</span><label>🇯🇵 <input type="number" min="0" step="5" data-imm="jp" value="${im.jp||''}"></label><label>🇰🇷 <input type="number" min="0" step="5" data-imm="kr" value="${im.kr||''}"></label></div>`;
+  h+=`<button id="badBtn" class="wide ${state.bad[k]?'on':''}">${state.bad[k]?'✅ วันแย่: นับว่าผ่านแล้ว (กดเพื่อยกเลิก)':'😮‍💨 วันนี้วันแย่ — ทำแค่ Anki ก็ถือว่าผ่าน'}</button>`;
+  h+=`<button id="copyBtn" class="wide">📋 คัดลอกรายการวันนี้</button>`;
+  h+=`<textarea id="note" placeholder="บันทึกวันนี้ เช่น ไวยากรณ์ที่สับสน, คำที่เจอในเพลง, คู่ JP–KR ที่น่าสนใจ...">${esc(state.note[k]||'')}</textarea>`;
+  $('detail').innerHTML=h;
+}
+const renderAll=()=>{const arr=yearStats();renderKpis(arr);renderCal(arr);renderDetail();};
+
+/* ---------- render: resources ---------- */
+let rLang='all',rQ='';
+function renderRes(){
+  const q=rQ.trim().toLowerCase();let h='';
+  RES.forEach(c=>{
+    const items=c.items.filter(it=>(rLang==='all'||it.l===rLang||it.l==='both')&&(!q||(it.n+' '+it.d+' '+(it.lv||'')+' '+c.cat).toLowerCase().includes(q)));
+    if(!items.length)return;
+    h+=`<h3 class="cat">${c.cat}</h3><div class="rgrid">`+items.map(it=>`<div class="rcard">${it.u?`<a href="${it.u}" target="_blank" rel="noopener">${it.n} ↗</a>`:`<b>${it.n}</b>`}<span class="badge ${it.l}">${LGF[it.l]}</span>${it.lv?`<span class="badge">${it.lv}</span>`:''}<div class="d">${it.d}</div></div>`).join('')+'</div>';
+  });
+  $('resList').innerHTML=h||'<p class="muted">ไม่พบรายการที่ค้นหา</p>';
+  document.querySelectorAll('[data-rl]').forEach(b=>b.classList.toggle('on',b.dataset.rl===rLang));
+  renderShelf();
+}
+const STO=['','want','reading','done'],STL={'':'➕ เพิ่มเข้าลิสต์',want:'🔖 อยากอ่าน',reading:'📖 กำลังอ่าน',done:'✅ อ่านจบ'};
+function renderShelf(){
+  const list=BOOKS.filter(b=>rLang==='all'||b.l===rLang);
+  $('shelf').innerHTML=list.map(b=>{const s=state.shelf[b.id]||'';return`<div class="book s-${s||'none'}"><button class="st" data-book="${b.id}">${STL[s]}</button><div class="bt"><b>${b.t}</b><span class="badge ${b.l}">${LGF[b.l]}</span><span class="badge">${b.lv}</span><div class="small muted">${b.d}</div></div></div>`;}).join('');
+  const v=Object.values(state.shelf);
+  $('shelfCount').textContent=`· กำลังอ่าน ${v.filter(x=>x==='reading').length} · อ่านจบ ${v.filter(x=>x==='done').length}`;
+}
+
+/* ---------- render: stats ---------- */
+function renderStats(){
+  const arr=yearStats(),si=streakInfo(arr),tn=N(new Date()),tot={jp:0,kr:0};
+  Object.values(state.imm).forEach(v=>{tot.jp+=+v.jp||0;tot.kr+=+v.kr||0;});
+  const hrs=m=>(m/60).toFixed(1)+' ชม.',books=Object.values(state.shelf).filter(s=>s==='done').length;
+  $('statKpis').innerHTML=[['✅ วันที่ทำครบ',si.done+' วัน'],['🔥 Streak ปัจจุบัน',si.cur+' วัน'],['🏆 Streak สูงสุด',si.best+' วัน'],['🇯🇵 Immersion',hrs(tot.jp)],['🇰🇷 Immersion',hrs(tot.kr)],['📚 อ่านจบ',books+' เล่ม']]
+    .map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+  let h='';for(let i=0;i<(START.getDay()+6)%7;i++)h+='<div class="hc e"></div>';
+  arr.forEach(x=>{const n=N(x.d);let c='hc';if(n>tn)c+=' fut';else c+=' l'+(x.complete?4:x.total?Math.ceil(x.n/x.total*3):0);if(n===tn)c+=' today';
+    h+=`<div class="${c}" data-k="${x.k}" title="${sd(x.d)} · ${x.n}/${x.total}"></div>`;});
+  $('heat').innerHTML=h;
+  let m='';for(let i=0;i<12;i++){const ds=arr.filter(x=>x.d.getMonth()===i&&N(x.d)<=tn),c=ds.filter(x=>x.complete).length,p=ds.length?Math.round(c/ds.length*100):null;
+    m+=`<div class="mrow"><span>${MONS[i]}</span><div class="mbar"><i style="width:${p||0}%"></i></div><span>${p===null?'—':p+'%'}</span></div>`;}
+  $('months').innerHTML=m;
+  const ms=[];arr.forEach(x=>{x.P.events.filter(e=>e.startsWith('🎉')).forEach(e=>ms.push([x.d,e]));x.P.tags.filter(t=>t.c==='ex').forEach(t=>ms.push([x.d,t.t]));});
+  $('miles').innerHTML=ms.map(([d,e])=>`<div class="ms ${N(d)<tn?'past':''}"><span class="md">${sd(d)}</span><span>${N(d)<tn?'✓ ':''}${e}</span></div>`).join('');
+}
+
+/* ---------- tabs ---------- */
+let curTab=localStorage.getItem('jpkr-tab')||'plan';
+function refresh(){if(curTab==='plan')renderAll();if(curTab==='res')renderRes();if(curTab==='stats')renderStats();}
+function showTab(t){
+  curTab=t;localStorage.setItem('jpkr-tab',t);
+  document.querySelectorAll('.tabpane').forEach(p=>p.hidden=p.id!=='tab-'+t);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  refresh();window.scrollTo({top:0});
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('syncBtn').onclick=()=>showTab('set');
+
+/* ---------- handlers: plan ---------- */
+$('prevM').onclick=()=>{if(viewM>0){viewM--;renderCal(yearStats());}};
+$('nextM').onclick=()=>{if(viewM<11){viewM++;renderCal(yearStats());}};
+$('todayBtn').onclick=()=>{const t=new Date();sel=t.getFullYear()===2027?new Date(2027,t.getMonth(),t.getDate()):new Date(START);viewM=sel.getMonth();renderAll();};
+$('days').addEventListener('click',e=>{
+  const c=e.target.closest('.day[data-k]');if(!c)return;sel=fromKey(c.dataset.k);renderAll();
+  if(window.innerWidth<900)$('detail').scrollIntoView({behavior:'smooth'});
+});
+const det=$('detail');
+det.addEventListener('change',e=>{
+  if(e.target.matches('input[type=checkbox]')){const k=key(sel);state.done[k]=state.done[k]||{};state.done[k][e.target.dataset.id]=e.target.checked;save();renderAll();}
+});
+det.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=key(sel);
+  if(b.dataset.step){const nd=add(sel,+b.dataset.step);if(nd.getFullYear()!==2027)return;sel=nd;viewM=sel.getMonth();}
+  else if(b.dataset.mode){state.mode[k]=b.dataset.mode;save();}
+  else if(b.id==='badBtn'){state.bad[k]=!state.bad[k];save();}
+  else if(b.id==='copyBtn'){
+    const P=plan(sel),txt=`📅 ${DOWN[sel.getDay()]}ที่ ${sel.getDate()} ${MON[sel.getMonth()]} 2027\n`+P.tasks.map(t=>`${t.free?'•':isDone(k,t.id)?'☑':'☐'} ${t.time} — ${t.text}`).join('\n');
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent='✅ คัดลอกแล้ว';setTimeout(()=>b.textContent='📋 คัดลอกรายการวันนี้',1500);}).catch(()=>prompt('คัดลอกข้อความนี้:',txt));
+    return;
+  }
+  else return;
+  renderAll();
+});
+det.addEventListener('input',e=>{
+  const k=key(sel);
+  if(e.target.id==='note'){state.note[k]=e.target.value;save();}
+  if(e.target.dataset.imm){state.imm[k]=state.imm[k]||{};state.imm[k][e.target.dataset.imm]=Math.max(0,+e.target.value||0);save();}
+});
+document.addEventListener('keydown',e=>{
+  if(curTab!=='plan'||e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const nd=add(sel,e.key==='ArrowLeft'?-1:1);if(nd.getFullYear()===2027){sel=nd;viewM=sel.getMonth();renderAll();}}
+  else if(e.key==='t'||e.key==='T')$('todayBtn').click();
+});
+
+/* ---------- handlers: resources & stats ---------- */
+$('rSearch').addEventListener('input',e=>{rQ=e.target.value;renderRes();});
+document.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{rLang=b.dataset.rl;renderRes();});
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(!b)return;const id=b.dataset.book,s=state.shelf[id]||'';state.shelf[id]=STO[(STO.indexOf(s)+1)%STO.length];if(!state.shelf[id])delete state.shelf[id];save();renderShelf();});
+$('heat').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;sel=fromKey(c.dataset.k);viewM=sel.getMonth();showTab('plan');});
+
+/* ---------- handlers: settings ---------- */
+function syncSettings(){
+  $('topikDate').value=state.settings.topik;
+  $('kaishiSel').value=String(state.settings.kaishi);
+  $('krSel').value=String(state.settings.krNew);
+  $('kaishiInfo').textContent=`→ จบ Kaishi ประมาณ ${sd(add(START,kaishiDays()-1))}`;
+  applyTheme();
+}
+$('themeSel').onchange=e=>{state.settings.theme=e.target.value;save();applyTheme();};
+$('topikDate').onchange=e=>{if(e.target.value){state.settings.topik=e.target.value;save();}};
+$('kaishiSel').onchange=e=>{state.settings.kaishi=+e.target.value;save();syncSettings();};
+$('krSel').onchange=e=>{state.settings.krNew=+e.target.value;save();};
+$('exp').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
+  a.download=`jpkr-progress-${key(new Date())}.json`;a.click();
+};
+$('imp').onclick=()=>$('impFile').click();
+$('impFile').onchange=()=>{const f=$('impFile').files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{state=load(JSON.parse(r.result));save();syncSettings();alert('นำเข้าข้อมูลเรียบร้อย ✅');}catch(err){alert('ไฟล์ไม่ถูกต้อง');}};r.readAsText(f);};
+$('reset').onclick=()=>{
+  const cloud=gcfg().id?'\n(ข้อมูลบน Gist จะถูกล้างด้วย)':'';
+  if(confirm('ล้างความคืบหน้าทั้งหมด? ควร Export เก็บไว้ก่อน'+cloud)){const th=state.settings.theme;state=load({});state.settings.theme=th;save();syncSettings();refresh();}
+};
+
+/* ---------- handlers: sync ---------- */
+{const c=gcfg();$('gToken').value=c.token||'';$('gId').value=c.id||'';
+ if(!c.token)syncUI('☁️ ตั้งค่าซิงก์','ยังไม่ได้ตั้งค่าซิงก์ ข้อมูลเก็บเฉพาะในเครื่องนี้');}
+$('gSave').onclick=()=>{
+  const token=$('gToken').value.trim(),id=$('gId').value.trim();
+  if(!token){alert('กรุณาใส่ GitHub token');return;}
+  localStorage.setItem(GK,JSON.stringify({token,id}));
+  if(id)gistPull(); else gistPush();
+};
+$('gPush').onclick=()=>{if(!gcfg().token){alert('ยังไม่ได้ตั้งค่า token');return;}gistPush();};
+$('gPull').onclick=()=>{if(!gcfg().id){alert('ยังไม่ได้ตั้งค่า Gist ID');return;}if(confirm('ดึงข้อมูลจาก Gist มาทับข้อมูลในเครื่องนี้?'))gistPull(true);};
+$('gOff').onclick=()=>{if(confirm('เลิกซิงก์เครื่องนี้? (ข้อมูลในเครื่องและบน Gist ยังอยู่ครบ)')){localStorage.removeItem(GK);$('gToken').value='';$('gId').value='';clearTimeout(gTimer);gPending=false;syncUI('☁️ ตั้งค่าซิงก์','เลิกซิงก์แล้ว ข้อมูลเก็บเฉพาะในเครื่องนี้');}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(gPending)gistPush();}else gistPull();});
+window.addEventListener('online',()=>{if(gPending)gistPush();else gistPull();});
+window.addEventListener('beforeunload',e=>{if(gPending){gistPush();}});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+
+/* ---------- init ---------- */
+syncSettings();
+showTab(curTab);
+gistPull();
+</script>
+</body>
+</html>

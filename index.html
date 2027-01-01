@@ -63,7 +63,9 @@ button:hover{background:var(--soft)}button:disabled{opacity:.35;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .chip{font-size:.75rem;background:var(--soft);border-radius:20px;padding:3px 10px}
 .chip.jp{background:var(--jpbg);color:var(--jp)}.chip.kr{background:var(--krbg);color:var(--kr)}
+.chip.warn{background:var(--evbg);color:var(--evink);font-weight:600}
 .event{background:var(--evbg);color:var(--evink);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:.88rem}
+.event .srow{margin:8px 0 2px}
 .modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .modes button.on{background:var(--mix);color:#fff;border-color:var(--mix)}
 .task{display:flex;gap:10px;padding:9px 10px;border:1px solid var(--line);border-left:4px solid var(--mix);border-radius:10px;margin-bottom:7px;align-items:flex-start;cursor:pointer}
@@ -77,6 +79,8 @@ button:hover{background:var(--soft)}button:disabled{opacity:.35;cursor:default}
 .lg.jp{background:var(--jpbg);color:var(--jp)}.lg.kr{background:var(--krbg);color:var(--kr)}.lg.mix{background:var(--mixbg);color:var(--mix)}.lg.free{background:var(--soft);color:var(--muted)}
 .txt{font-size:.92rem}
 .wide{width:100%;margin:6px 0}.wide.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.wide.shift.on{background:var(--evbg);border-color:#f0b35a;color:var(--evink)}
+.shiftbox{border:1px dashed var(--line);border-radius:12px;padding:6px 10px;margin:10px 0}
 textarea,input,select{font-family:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.88rem}
 textarea{width:100%;min-height:70px;border-radius:10px}
 .imm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
@@ -138,7 +142,7 @@ ol.steps{padding-left:20px;font-size:.85rem;margin:6px 0}
       <div class="calhead"><button id="prevM">‹</button><h2 id="mTitle"></h2><button id="nextM">›</button></div>
       <div class="calhead">
         <button id="todayBtn">📍 วันนี้</button>
-        <div class="legend"><span><i style="background:var(--jp)"></i>ญี่ปุ่น</span><span><i style="background:var(--kr)"></i>เกาหลี</span><span><i style="background:#f0b35a"></i>แจ้งเตือน</span><span><i style="background:var(--ink)"></i>วันสอบ</span></div>
+        <div class="legend"><span><i style="background:var(--jp)"></i>ญี่ปุ่น</span><span><i style="background:var(--kr)"></i>เกาหลี</span><span><i style="background:#f0b35a"></i>แจ้งเตือน/เลื่อน</span><span><i style="background:var(--ink)"></i>วันสอบ</span></div>
       </div>
       <div class="dow"><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div><div>อา</div></div>
       <div class="days" id="days"></div>
@@ -210,6 +214,7 @@ ol.steps{padding-left:20px;font-size:.85rem;margin:6px 0}
     <div class="srow"><label>วันสอบ TOPIK</label><input type="date" id="topikDate" min="2027-01-01" max="2027-12-31"><span class="muted small">ค่าเริ่มต้น 9 พ.ค. เป็นวันสมมติ ให้แก้ตามประกาศจริง</span></div>
     <div class="srow"><label>Kaishi คำใหม่/วัน</label><select id="kaishiSel"><option>15</option><option>20</option><option>25</option><option>30</option></select><span class="muted small" id="kaishiInfo"></span></div>
     <div class="srow"><label>Anki เกาหลี คำใหม่/วัน</label><select id="krSel"><option value="0">0 (ทวนอย่างเดียว)</option><option>5</option><option>10</option><option>15</option></select><span class="muted small">ใช้ช่วงก่อนสอบ TOPIK</span></div>
+    <div class="srow"><label>การเลื่อนแผน</label><span class="small" id="shiftInfo"></span><button id="shiftReset">↺ ล้างการเลื่อนทั้งหมด</button></div>
     <div class="muted small">วันสอบ JLPT ตั้งไว้ที่ 4 ก.ค. และ 5 ธ.ค. (อาทิตย์แรกของเดือน)</div>
   </div>
 
@@ -241,8 +246,9 @@ ol.steps{padding-left:20px;font-size:.85rem;margin:6px 0}
     <details open><summary>🛟 กฎกันหมดไฟ</summary>
       <ul class="small">
         <li><b>วันแย่:</b> ทำแค่ Anki ก็ถือว่าผ่าน กดปุ่ม "วันแย่" ในหน้ารายวัน</li>
+        <li><b>ไม่ได้เรียนวันไหน:</b> กด ⏭️ เพื่อเลื่อนเนื้อหาญี่ปุ่นไปวันถัดไป วันที่มีแรงเหลือกด ⚡ เพื่อเรียนเพิ่มและตามให้ทัน</li>
         <li><b>Anki ค้างเกิน 200 ใบ:</b> หยุดเพิ่มคำใหม่ 2–3 วันจนเคลียร์ได้</li>
-        <li><b>ทุก 6–8 สัปดาห์:</b> เรียนเบาลง 1 สัปดาห์ ทำแค่ Anki กับคัดคันจิ</li>
+        <li><b>ทุก 6–8 สัปดาห์:</b> เรียนเบาลง 1 สัปดาห์ ทำแค่ Anki กับคัดคันจิ (กด ⏭️ ในวันเหล่านั้น)</li>
         <li><b>อยากตื่น 05:00 ได้</b> ต้องเข้านอน 22:00–22:30</li>
         <li><b>คัดคันจิเป็นคำ:</b> เขียนเสียงฮันจาเกาหลีกำกับ เช่น 図書館 = 도서관 = としょかん</li>
       </ul>
@@ -264,10 +270,11 @@ const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const fromKey=s=>{const[a,b,c]=s.split('-').map(Number);return D(a,b,c)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
+const todayD=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate());};
 
 /* ---------- state ---------- */
 const LS='jpkr-plan-2027';
-const DEF={done:{},mode:{},bad:{},note:{},imm:{},shelf:{},settings:{topik:'2027-05-09',theme:'auto',kaishi:20,krNew:10}};
+const DEF={done:{},mode:{},bad:{},note:{},imm:{},shelf:{},shift:{},dismiss:{},settings:{topik:'2027-05-09',theme:'auto',kaishi:20,krNew:10}};
 function load(raw){raw=raw||{};const s=Object.assign(JSON.parse(JSON.stringify(DEF)),raw);s.settings=Object.assign({},DEF.settings,raw.settings||{});return s;}
 let state=load(JSON.parse(localStorage.getItem(LS)||'{}'));
 const save=()=>{state._t=Date.now();localStorage.setItem(LS,JSON.stringify(state));schedulePush();};
@@ -340,6 +347,16 @@ CHU2=D(2027,8,23),SEP1=D(2027,9,1),N2PREP=D(2027,11,15),N2=D(2027,12,5);
 const TOPIK=()=>fromKey(state.settings.topik);
 const kaishiDays=()=>Math.ceil(1500/+state.settings.kaishi);
 
+/* ---------- plan shifting ---------- */
+const SEGS=[[START,N3PREP,'โค้งสุดท้าย N3'],[CHU1B,N2PREP,'โค้งสุดท้าย N2']];
+const segOf=d=>SEGS.find(s=>N(d)>=N(s[0])&&N(d)<N(s[1]));
+function offsetOf(d){
+  const s=segOf(d);if(!s)return 0;
+  const a=N(s[0]),b=N(d);let o=0;
+  Object.keys(state.shift).sort().forEach(k=>{const n=N(fromKey(k));if(n>=a&&n<b)o=Math.max(0,o+state.shift[k]);});
+  return o;
+}
+
 const MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const MONS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const sd=d=>`${d.getDate()} ${MONS[d.getMonth()]}`;
@@ -347,7 +364,7 @@ const DOWN=['วันอาทิตย์','วันจันทร์','ว�
 const LG={jp:'ญี่ปุ่น',kr:'เกาหลี',mix:'ทั่วไป',free:'อิสระ'};
 const LGF={jp:'🇯🇵 ญี่ปุ่น',kr:'🇰🇷 เกาหลี',both:'🇯🇵🇰🇷 ทั้งคู่'};
 const HOL={'2027-01-01':'วันขึ้นปีใหม่','2027-04-06':'วันหยุดนักขัตฤกษ์','2027-04-13':'สงกรานต์','2027-04-14':'สงกรานต์','2027-04-15':'สงกรานต์','2027-06-03':'วันหยุดนักขัตฤกษ์','2027-07-28':'วันหยุดนักขัตฤกษ์','2027-08-12':'วันหยุดนักขัตฤกษ์','2027-10-13':'วันหยุดนักขัตฤกษ์','2027-10-23':'วันหยุดนักขัตฤกษ์','2027-12-10':'วันหยุดนักขัตฤกษ์','2027-12-31':'วันสิ้นปี'};
-const READ={'2027-02-01':'📚 ปลดล็อกการอ่าน: ลอง Tadoku Level 0–1 หรือ 福娘童話集 ในเวลาว่าง (ดูแท็บ 📚)','2027-04-18':'📚 จบโชคิวแล้ว! ลองอ่าน あのときの王子くん (เจ้าชายน้อย) หรือ NHK Easy ได้เลย','2027-07-12':'📚 หลังสอบ N3 ลองอ่าน 魔女の宅急便 หรือ よつばと!'};
+const READ={'2027-02-01':'📚 ปลดล็อกการอ่าน: ลอง Tadoku Level 0–1 หรือ 福娘童話集 ในเวลาว่าง (ดูแท็บ 📚)','2027-04-18':'📚 ถ้าจบโชคิวแล้ว ลองอ่าน あのときの王子くん (เจ้าชายน้อย) หรือ NHK Easy ได้เลย','2027-07-12':'📚 หลังสอบ N3 ลองอ่าน 魔女の宅急便 หรือ よつばと!'};
 const JPN={fast:'ทวนเร็ว Minna บท 1–8',minna:'Minna โชคิว (บท 9–50)',chu1a:'ชูคิว 1 (บท 1–6)',n3prep:'โค้งสุดท้าย N3',n3:'วันสอบ N3',rest:'พักหลังสอบ N3',chu1b:'ชูคิว 1 (บท 7–12)',chu2:'ชูคิว 2 + เตรียม N2',n2prep:'โค้งสุดท้าย N2',n2:'วันสอบ N2',wrap:'ปิดปี + รักษาระดับ'};
 
 /* ---------- resources ---------- */
@@ -466,7 +483,6 @@ function jp(d){
     else r.tag=`ทวน 1–${upto}`;
     r.review=`ทวน Minna บท 1–${upto}: เปิดศัพท์/文型 + ทำ 問題 ข้อที่ผิดซ้ำ`;
     r.evening='ทำ 問題 ท้ายบทที่ยังไม่แม่น + จดไวยากรณ์คู่ JP–KR ลงสมุด';
-    if(d.getDate()===1)r.setup=true;
   }
   else if(ph==='minna'){
     const dd=diff(WEEK9,d),base=9+3*Math.floor(dd/7);
@@ -571,8 +587,8 @@ function events(d){
 
 /* ---------- daily plan ---------- */
 function plan(d){
-  const k=key(d),J=jp(d),K=kr(d),A=anki(d),KA=ankiKr(K),T=TOPIK(),dow=d.getDay();
-  const P={tasks:[],tags:[],events:events(d),J,K,A,mode:null,note:null};
+  const k=key(d),off=offsetOf(d),E=add(d,-off),J=jp(E),K=kr(d),A=anki(d),KA=ankiKr(K),T=TOPIK(),dow=d.getDay();
+  const P={tasks:[],tags:[],events:events(d),J,K,A,E,off,sh:state.shift[k]||0,seg:null,mode:null,note:null};
   const kanji={id:'kanji',time:'21:30–22:00',lang:'jp',text:'✍️ คัดคันจิ 5–8 คำจากที่เจอวันนี้ (เขียนเสียงฮันจาเกาหลีข้าง ๆ)',sub:`เป้าสะสม ~${kanjiTarget(d)} ตัว`};
   const ankiT=time=>({id:'anki',time,lang:'jp',text:A.text,sub:A.sub});
   const ankiK=(time,sub)=>KA?{id:'ankikr',time,lang:'kr',text:KA,sub}:null;
@@ -596,6 +612,7 @@ function plan(d){
       return P;
     }
   }
+  P.seg=segOf(d)||null;
 
   if(J.tag)P.tags.push({c:'jp',t:J.tag});
 
@@ -607,11 +624,13 @@ function plan(d){
       {id:'f1',time:'บ่าย–เย็น',lang:'free',free:true,text:'เวลาว่าง / ตามงานเย็นวันธรรมดาที่พลาด / อ่านเล่มจากชั้นหนังสือ 📚'},
       kanji);
   } else if(dow===0){
+    const hasMain=off>0&&!!J.main;
     P.tasks.push(ankiT('08:00–08:15'),ankiK('08:15–08:30'),
-      {id:'rev',time:'08:30–10:00',lang:'jp',text:'🔁 '+J.review},
-      {id:'kjrev',time:'10:00–10:30',lang:'jp',text:'ทวนคันจิทั้งสัปดาห์: ปิดคำอ่าน แล้วเขียนจากความหมาย'});
+      hasMain?{id:'main',time:'08:30–09:30',lang:'jp',text:J.main,sub:'วันนี้ยังตามหลังแผน จึงมีบทเรียนหลักเพิ่มมาด้วย'}:null,
+      {id:'rev',time:hasMain?'09:30–10:30':'08:30–10:00',lang:'jp',text:'🔁 '+J.review},
+      {id:'kjrev',time:hasMain?'10:30–11:00':'10:00–10:30',lang:'jp',text:'ทวนคันจิทั้งสัปดาห์: ปิดคำอ่าน แล้วเขียนจากความหมาย'});
     if(add(d,7).getMonth()!==d.getMonth()){
-      P.tasks.push({id:'check',time:'10:45–12:45',lang:'mix',text:'📊 วันเช็กผล: ทำข้อสอบเก่า 1 ชุด (ภาษาที่ใกล้สอบกว่า) แล้วปรับแผนเดือนหน้า'});
+      P.tasks.push({id:'check',time:hasMain?'11:15–13:15':'10:45–12:45',lang:'mix',text:'📊 วันเช็กผล: ทำข้อสอบเก่า 1 ชุด (ภาษาที่ใกล้สอบกว่า) แล้วปรับแผนเดือนหน้า'});
       P.tags.push({c:'ev',t:'📊 เช็กผล'});
     }
     P.tasks.push({id:'f1',time:'ที่เหลือ',lang:'free',free:true,text:'ดูวาไรตี้เกาหลี/ญี่ปุ่นเพื่อความบันเทิง ไม่ต้องจด'},
@@ -623,14 +642,14 @@ function plan(d){
     if(mode==='holiday'){
       P.tasks.push(ankiT('08:00–08:15'),ankiK('08:15–08:30'),
         {id:'main',time:'08:30–09:30',lang:'jp',text:J.main||J.review},
-        {id:'audio',time:'09:30–10:15',lang:'jp',text:J.audio},
+        {id:'audio',time:'09:30–10:15',lang:'jp',text:J.audio||'ฟังเพลง/พอดแคสต์ญี่ปุ่น + shadowing'},
         {id:'eve',time:'10:15–11:45',lang:ev.lang,text:ev.text},
         {id:'f1',time:'ที่เหลือ',lang:'free',free:true,text:'พักผ่อน / ฟัง DIDI หรือดูวาไรตี้ตามสบาย'},
         kanji);
     } else {
       P.tasks.push(ankiT('05:00–05:15'),
         {id:'main',time:'05:15–06:15',lang:'jp',text:J.main||J.review},
-        {id:'audio',time:'06:45–07:45 (บนรถ)',lang:'jp',text:J.audio},
+        {id:'audio',time:'06:45–07:45 (บนรถ)',lang:'jp',text:J.audio||'ฟังเพลง/พอดแคสต์ญี่ปุ่น + shadowing'},
         {id:'krc',time:'07:45–09:00 (บนรถ)',lang:'kr',text:K.commute},
         ankiK('พักเที่ยง 15 นาที','ถ้า Anki ญี่ปุ่นเมื่อเช้ายังค้าง ให้เคลียร์ญี่ปุ่นก่อน'));
       if(mode==='cafe')P.tasks.push({id:'eve',time:'18:30–20:00 ☕',lang:ev.lang,text:ev.text});
@@ -642,8 +661,22 @@ function plan(d){
     }
   }
   P.tasks=P.tasks.filter(Boolean);
-  if(J.setup)P.tasks.splice(1,0,{id:'setup',time:'ก่อนเริ่ม',lang:'mix',text:'ตั้งค่า Anki (FSRS, retention 0.9) + ดาวน์โหลดเด็ค TOPIK II + เตรียมสมุดคัดคันจิ และสมุดคู่ไวยากรณ์ JP–KR'});
-  if(J.event)P.events.push(J.event);
+  if(same(d,START))P.tasks.splice(1,0,{id:'setup',time:'ก่อนเริ่ม',lang:'mix',text:'ตั้งค่า Anki (FSRS, retention 0.9) + ดาวน์โหลดเด็ค TOPIK II + เตรียมสมุดคัดคันจิ และสมุดคู่ไวยากรณ์ JP–KR'});
+
+  if(P.seg){
+    if(P.sh===1){
+      P.tasks=P.tasks.map(t=>['main','audio','rev'].includes(t.id)?Object.assign({},t,{free:true,text:'⏭️ เลื่อนไปวันถัดไป — '+t.text,sub:''}):t);
+      P.tags.unshift({c:'ev',t:'⏭️ เลื่อน'});
+    } else if(P.sh===-1){
+      const J2=jp(add(E,1)),i=P.tasks.findIndex(t=>t.id==='main'||t.id==='rev');
+      P.tasks.splice(i+1,0,{id:'extra',time:'⚡ ช่วงเรียนเพิ่ม',lang:'jp',text:J2.main||('🔁 '+J2.review),sub:'เนื้อหาของวันถัดไป ทำล่วงหน้าเพื่อให้ตามหลังน้อยลง'});
+      P.tags.unshift({c:'ev',t:'⚡ เร่ง'});
+      if(J2.event)P.events.push(J2.event);
+    }
+    const left=diff(d,P.seg[1]);
+    if(off>0&&left<=7)P.events.push(`⚠️ ตามหลังแผน ${off} วัน และอีก ${left} วันจะเข้า${P.seg[2]} เนื้อหาที่ยังไม่ได้เรียนจะไม่ถูกเลื่อนเข้าไปในช่วงนั้น ใช้ ⚡ เร่ง หรือเก็บตกวันเสาร์บ่าย`);
+  }
+  if(J.event&&P.sh!==1)P.events.push(J.event);
   return P;
 }
 
@@ -659,16 +692,34 @@ function streakInfo(arr){
   for(const x of arr){const n=N(x.d);if(n>t)break;if(x.complete){run++;done++;if(run>best)best=run;}else if(n<t)run=0;}
   return{cur:run,best,done};
 }
+/* days before today (contiguous from yesterday) whose main content wasn't ticked */
+function missedDays(){
+  const t=todayD();if(t.getFullYear()!==2027)return[];
+  const out=[];
+  for(let i=1;i<=7;i++){
+    const x=add(t,-i);if(N(x)<N(START))break;
+    const kx=key(x),P=plan(x);if(!P.seg)break;
+    const c=P.tasks.filter(tk=>['main','rev'].includes(tk.id)&&!tk.free);
+    if(!c.length||state.shift[kx]||state.dismiss[kx]||c.some(tk=>isDone(kx,tk.id)))break;
+    out.push(x);
+  }
+  return out;
+}
+function laterChecked(d){
+  const s=segOf(d);if(!s)return false;
+  return Object.keys(state.done).some(k=>{const n=N(fromKey(k));return n>N(d)&&n<N(s[1])&&(state.done[k].main||state.done[k].rev);});
+}
 
 /* ---------- render: plan ---------- */
 const today=new Date();
-let sel=(N(today)>=N(START)&&N(today)<=N(END))?new Date(today.getFullYear(),today.getMonth(),today.getDate()):new Date(START);
+let sel=(N(today)>=N(START)&&N(today)<=N(END))?todayD():new Date(START);
 let viewM=sel.getMonth();
 
 function renderKpis(arr){
   const t=new Date(),cd=x=>{const n=diff(t,x);return n>0?`${n} วัน`:n===0?'วันนี้!':'สอบแล้ว ✓'},si=streakInfo(arr);
+  const td=todayD(),off=segOf(td)?offsetOf(td):null;
   const first=N(t)<N(START)?`<div class="kpi"><div class="l">🚀 เริ่มแผนในอีก</div><div class="v">${diff(t,START)} วัน</div></div>`:'';
-  $('kpis').innerHTML=first+[['🇰🇷 TOPIK',cd(TOPIK())],['🇯🇵 JLPT N3',cd(N3)],['🇯🇵 JLPT N2',cd(N2)],['🔥 Streak',si.cur+' วัน'],['✅ ทำครบแล้ว',si.done+' วัน']]
+  $('kpis').innerHTML=first+[['🇰🇷 TOPIK',cd(TOPIK())],['🇯🇵 JLPT N3',cd(N3)],['🇯🇵 JLPT N2',cd(N2)],['🔥 Streak',si.cur+' วัน'],['⏳ เทียบกับแผน',off===null?'—':off?`ช้า ${off} วัน`:'ตรงแผน ✓']]
     .map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
 }
 function renderCal(arr){
@@ -688,18 +739,29 @@ function renderCal(arr){
 function renderDetail(){
   const d=sel,k=key(d),P=plan(d),s=stats(d,P),J=P.J,K=P.K,im=state.imm[k]||{};
   const chips=[`<span class="chip jp">🇯🇵 ${JPN[J.ph]}</span>`,`<span class="chip kr">🇰🇷 ${K.phaseName}</span>`];
+  if(P.off>0)chips.push(`<span class="chip warn">⏳ ตามหลังแผน ${P.off} วัน · เนื้อหาของ ${sd(P.E)}</span>`);
   if(J.progress)chips.push(`<span class="chip">${J.progress}</span>`);
   if(P.A.sub)chips.push(`<span class="chip">${P.A.sub}</span>`);
   chips.push(`<span class="chip">✍️ คันจิเป้า ~${kanjiTarget(d)} ตัว</span>`);
   let h=`<div class="dnav"><button data-step="-1">‹</button><div><div class="dt">${DOWN[d.getDay()]}ที่ ${d.getDate()} ${MON[d.getMonth()]} 2027</div><div class="muted small">พ.ศ. 2570 · ทำแล้ว ${s.n}/${s.total}${s.complete?' ✅':''}</div></div><button data-step="1">›</button></div>`;
   h+=`<div class="chips">${chips.join('')}</div>`;
+  if(same(d,todayD())){
+    const miss=missedDays();
+    if(miss.length)h+=`<div class="event">📌 ${miss.length} วันที่ผ่านมา (${miss.slice().reverse().map(sd).join(', ')}) ยังไม่ได้ติ๊กบทเรียนหลัก<div class="srow"><button data-miss="shift">⏭️ เลื่อนแผน ${miss.length} วัน</button><button data-miss="done">✅ ทำแล้ว แค่ลืมติ๊ก</button><button data-miss="skip">ไม่ต้องเลื่อน</button></div></div>`;
+  }
   P.events.forEach(e=>h+=`<div class="event">${e}</div>`);
   if(P.mode)h+=`<div class="modes">${[['cafe','☕ นั่งร้านกาแฟ'],['home','🚌 กลับบ้านเลย'],['holiday','🏖️ วันหยุด']].map(([v,l])=>`<button data-mode="${v}" class="${P.mode===v?'on':''}">${l}</button>`).join('')}</div>`;
   P.tasks.forEach(t=>{
     const on=isDone(k,t.id);
-    h+=`<label class="task ${t.lang} ${on?'checked':''}">${t.free?'<span class="dot">•</span>':`<input type="checkbox" data-id="${t.id}" ${on?'checked':''}>`}<div><div class="time">${t.time}<span class="lg ${t.lang}">${LG[t.lang]}</span></div><div class="txt">${t.text}</div>${t.sub?`<div class="muted small">${t.sub}</div>`:''}</div></label>`;
+    h+=`<label class="task ${t.lang} ${t.free?'free':''} ${on?'checked':''}">${t.free?'<span class="dot">•</span>':`<input type="checkbox" data-id="${t.id}" ${on?'checked':''}>`}<div><div class="time">${t.time}<span class="lg ${t.lang}">${LG[t.lang]}</span></div><div class="txt">${t.text}</div>${t.sub?`<div class="muted small">${t.sub}</div>`:''}</div></label>`;
   });
   if(P.note)h+=`<div class="note small">💡 ${P.note}</div>`;
+  if(P.seg){
+    h+=`<div class="shiftbox">`;
+    h+=`<button id="postBtn" class="wide shift ${P.sh===1?'on':''}">${P.sh===1?'⏭️ เลื่อนแล้ว: เนื้อหาวันนี้ย้ายไปวันถัดไป (กดเพื่อยกเลิก)':'⏭️ วันนี้ไม่ได้เรียน → เลื่อนเนื้อหาไปวันถัดไป'}</button>`;
+    if(P.off>0||P.sh===-1)h+=`<button id="catchBtn" class="wide shift ${P.sh===-1?'on':''}">${P.sh===-1?'⚡ เรียนเพิ่มแล้ว 1 ช่วง (กดเพื่อยกเลิก)':'⚡ วันนี้มีแรง → เรียนเพิ่ม 1 ช่วง ให้ตามหลังน้อยลง'}</button>`;
+    h+=`<div class="muted small">เลื่อนเฉพาะเนื้อหาญี่ปุ่น (Minna/ชูคิว) · วันสอบ, ช่วงโค้งสุดท้าย, ตารางเกาหลี และ Anki ไม่ขยับ</div></div>`;
+  }
   h+=`<div class="imm"><span class="small muted">⏱️ immersion เพิ่มเติม (นาที):</span><label>🇯🇵 <input type="number" min="0" step="5" data-imm="jp" value="${im.jp||''}"></label><label>🇰🇷 <input type="number" min="0" step="5" data-imm="kr" value="${im.kr||''}"></label></div>`;
   h+=`<button id="badBtn" class="wide ${state.bad[k]?'on':''}">${state.bad[k]?'✅ วันแย่: นับว่าผ่านแล้ว (กดเพื่อยกเลิก)':'😮‍💨 วันนี้วันแย่ — ทำแค่ Anki ก็ถือว่าผ่าน'}</button>`;
   h+=`<button id="copyBtn" class="wide">📋 คัดลอกรายการวันนี้</button>`;
@@ -749,7 +811,7 @@ function renderStats(){
 
 /* ---------- tabs ---------- */
 let curTab=localStorage.getItem('jpkr-tab')||'plan';
-function refresh(){if(curTab==='plan')renderAll();if(curTab==='res')renderRes();if(curTab==='stats')renderStats();}
+function refresh(){if(curTab==='plan')renderAll();if(curTab==='res')renderRes();if(curTab==='stats')renderStats();if(curTab==='set')syncSettings();}
 function showTab(t){
   curTab=t;localStorage.setItem('jpkr-tab',t);
   document.querySelectorAll('.tabpane').forEach(p=>p.hidden=p.id!=='tab-'+t);
@@ -762,7 +824,7 @@ $('syncBtn').onclick=()=>showTab('set');
 /* ---------- handlers: plan ---------- */
 $('prevM').onclick=()=>{if(viewM>0){viewM--;renderCal(yearStats());}};
 $('nextM').onclick=()=>{if(viewM<11){viewM++;renderCal(yearStats());}};
-$('todayBtn').onclick=()=>{const t=new Date();sel=t.getFullYear()===2027?new Date(2027,t.getMonth(),t.getDate()):new Date(START);viewM=sel.getMonth();renderAll();};
+$('todayBtn').onclick=()=>{const t=new Date();sel=t.getFullYear()===2027?todayD():new Date(START);viewM=sel.getMonth();renderAll();};
 $('days').addEventListener('click',e=>{
   const c=e.target.closest('.day[data-k]');if(!c)return;sel=fromKey(c.dataset.k);renderAll();
   if(window.innerWidth<900)$('detail').scrollIntoView({behavior:'smooth'});
@@ -776,6 +838,23 @@ det.addEventListener('click',e=>{
   if(b.dataset.step){const nd=add(sel,+b.dataset.step);if(nd.getFullYear()!==2027)return;sel=nd;viewM=sel.getMonth();}
   else if(b.dataset.mode){state.mode[k]=b.dataset.mode;save();}
   else if(b.id==='badBtn'){state.bad[k]=!state.bad[k];save();}
+  else if(b.id==='postBtn'){
+    if(state.shift[k]===1)delete state.shift[k];
+    else{
+      if(laterChecked(sel)&&!confirm('มีวันหลังจากนี้ที่ติ๊กบทเรียนหลักไว้แล้ว ถ้าเลื่อน เนื้อหาของวันเหล่านั้นจะขยับตามไปด้วย (เครื่องหมายที่ติ๊กไว้ยังอยู่ แต่จะหมายถึงเนื้อหาใหม่) เลื่อนต่อไหม?'))return;
+      state.shift[k]=1;
+    }
+    save();
+  }
+  else if(b.id==='catchBtn'){if(state.shift[k]===-1)delete state.shift[k];else state.shift[k]=-1;save();}
+  else if(b.dataset.miss){
+    const miss=missedDays(),act=b.dataset.miss;
+    miss.forEach(x=>{const kx=key(x);
+      if(act==='shift')state.shift[kx]=1;
+      else if(act==='done'){state.done[kx]=state.done[kx]||{};state.done[kx].main=true;state.done[kx].rev=true;}
+      else state.dismiss[kx]=true;});
+    save();
+  }
   else if(b.id==='copyBtn'){
     const P=plan(sel),txt=`📅 ${DOWN[sel.getDay()]}ที่ ${sel.getDate()} ${MON[sel.getMonth()]} 2027\n`+P.tasks.map(t=>`${t.free?'•':isDone(k,t.id)?'☑':'☐'} ${t.time} — ${t.text}`).join('\n');
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent='✅ คัดลอกแล้ว';setTimeout(()=>b.textContent='📋 คัดลอกรายการวันนี้',1500);}).catch(()=>prompt('คัดลอกข้อความนี้:',txt));
@@ -807,12 +886,15 @@ function syncSettings(){
   $('kaishiSel').value=String(state.settings.kaishi);
   $('krSel').value=String(state.settings.krNew);
   $('kaishiInfo').textContent=`→ จบ Kaishi ประมาณ ${sd(add(START,kaishiDays()-1))}`;
+  const v=Object.values(state.shift);
+  $('shiftInfo').textContent=`เลื่อนไปแล้ว ${v.filter(x=>x===1).length} ครั้ง · เรียนเพิ่ม ${v.filter(x=>x===-1).length} ครั้ง`;
   applyTheme();
 }
 $('themeSel').onchange=e=>{state.settings.theme=e.target.value;save();applyTheme();};
 $('topikDate').onchange=e=>{if(e.target.value){state.settings.topik=e.target.value;save();}};
 $('kaishiSel').onchange=e=>{state.settings.kaishi=+e.target.value;save();syncSettings();};
 $('krSel').onchange=e=>{state.settings.krNew=+e.target.value;save();};
+$('shiftReset').onclick=()=>{if(confirm('ล้างการเลื่อนทั้งหมด แล้วกลับไปใช้แผนเดิม?')){state.shift={};state.dismiss={};save();syncSettings();}};
 $('exp').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
   a.download=`jpkr-progress-${key(new Date())}.json`;a.click();
@@ -839,7 +921,7 @@ $('gPull').onclick=()=>{if(!gcfg().id){alert('ยังไม่ได้ตั�
 $('gOff').onclick=()=>{if(confirm('เลิกซิงก์เครื่องนี้? (ข้อมูลในเครื่องและบน Gist ยังอยู่ครบ)')){localStorage.removeItem(GK);$('gToken').value='';$('gId').value='';clearTimeout(gTimer);gPending=false;syncUI('☁️ ตั้งค่าซิงก์','เลิกซิงก์แล้ว ข้อมูลเก็บเฉพาะในเครื่องนี้');}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(gPending)gistPush();}else gistPull();});
 window.addEventListener('online',()=>{if(gPending)gistPush();else gistPull();});
-window.addEventListener('beforeunload',e=>{if(gPending){gistPush();}});
+window.addEventListener('beforeunload',()=>{if(gPending)gistPush();});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 
 /* ---------- init ---------- */
